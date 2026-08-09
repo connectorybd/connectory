@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONNECTONARY - Personal Relationship Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (xlsx) for Excel Import/Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for Statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Base Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .animate-scale-in { animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes springIn { 0% { opacity: 0; transform: scale(0.8) translateY(30px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        .animate-spring-in { animation: springIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes backdropFade { from { opacity: 0; backdrop-filter: blur(0px); } to { opacity: 1; backdrop-filter: blur(8px); } }
+        .animate-backdrop { animation: backdropFade 0.4s ease-out forwards; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Dynamic Text Reveal Animations */
+        @keyframes textReveal { 
+            0% { opacity: 0; transform: translateY(15px); filter: blur(4px); } 
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); } 
+        }
+        .animate-text-reveal { 
+            animation: textReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+            opacity: 0; 
+        }
+        
+        /* Modal Poster Gradients - Red Theme */
+        .poster-bg-red { background: linear-gradient(135deg, #dc2626 0%, #9f1239 100%); }
+        .poster-bg-emerald { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+        .poster-bg-amber { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
+        .poster-bg-dark { background: linear-gradient(135deg, #111827 0%, #374151 100%); }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Welcome Briefing Notification Modal (Dynamic Poster) -->
+    <div id="welcome-notification-modal" class="fixed inset-0 z-[100] bg-slate-900/80 hidden flex items-center justify-center p-4 sm:p-6 backdrop-blur-md transition-opacity duration-500 opacity-0">
+        <div class="w-full max-w-lg bg-slate-900 rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col relative transform scale-95 transition-transform duration-500" id="welcome-modal-content">
+            <!-- Animated Poster Gradients -->
+            <div class="absolute -top-32 -left-32 w-80 h-80 bg-red-600/30 rounded-full blur-[80px] pointer-events-none animate-pulse"></div>
+            <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-blue-600/20 rounded-full blur-[80px] pointer-events-none"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] opacity-30 pointer-events-none"></div>
+            
+            <div class="relative z-10 p-8 sm:p-10 flex flex-col items-center text-center">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white font-bold text-3xl shadow-lg shadow-red-600/40 mb-6">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                
+                <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-2">Daily Briefing</h2>
+                <p class="text-red-300 font-bold uppercase tracking-widest text-xs sm:text-sm mb-8" id="welcome-date-display">Date</p>
+
+                <div class="w-full space-y-4 mb-8">
+                    <!-- Dynamic stats injected via JS -->
+                    <div class="flex items-center justify-between p-4 bg-slate-800/60 border border-slate-700/50 rounded-2xl backdrop-blur-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-calendar-day"></i></div>
+                            <span class="font-bold text-slate-300">Tasks Due Today</span>
+                        </div>
+                        <span class="text-2xl font-black text-white" id="welcome-today-tasks">0</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-slate-800/60 border border-slate-700/50 rounded-2xl backdrop-blur-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center"><i class="fa-solid fa-user-clock"></i></div>
+                            <span class="font-bold text-slate-300">Inactive Alerts</span>
+                        </div>
+                        <span class="text-2xl font-black text-white" id="welcome-inactive-alerts">0</span>
+                    </div>
+                </div>
+
+                <button onclick="closeWelcomeNotification()" class="w-full py-4 bg-white hover:bg-slate-100 text-slate-900 rounded-2xl font-black text-lg transition-transform active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                    Access Hub <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Wrapper -->
+    <div id="app" class="flex flex-col h-screen overflow-hidden w-full relative bg-slate-50">
+
+        <!-- Top Navigation Bar (Red Theme) -->
+        <header class="bg-red-600 border-b border-red-700 h-16 px-3 md:px-6 flex items-center justify-between z-30 shrink-0 shadow-md">
+            <!-- Clickable Logo Container (Links to Dashboard) -->
+            <div onclick="switchTab('dashboard')" class="flex items-center gap-2 cursor-pointer shrink-0 mr-3 md:mr-6 transition-transform active:scale-95 hover:opacity-90 group" title="Go to Dashboard">
+                
+                <!-- ⬇️⬇️⬇️ REPLACE LOGO PNG LINK HERE ⬇️⬇️⬇️ -->
+                <!-- You can replace the src url below with your own .png logo link -->
+                <!-- Recommended aspect ratio: Square (40x40) or Landscape (120x40) -->
+                <img src="https://placehold.co/40x40/ffffff/dc2626?text=LOGO" alt="App Logo" class="h-8 md:h-10 w-auto rounded shadow-sm bg-white p-0.5 border border-red-400">
+                <!-- ⬆️⬆️⬆️ REPLACE LOGO PNG LINK HERE ⬆️⬆️⬆️ -->
+
+                <span class="font-black text-white tracking-wider hidden sm:inline-block text-sm md:text-base drop-shadow-sm">CONNECTONARY</span>
+            </div>
+
+            <!-- Header Actions & Universal Search -->
+            <div class="flex items-center gap-2 md:gap-3 flex-1 justify-end min-w-0">
+                <div class="relative w-full max-w-[150px] sm:max-w-xs md:max-w-md transition-all flex-1 min-w-0 flex items-center gap-2">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 pl-2.5 md:pl-3.5 flex items-center pointer-events-none text-red-200">
+                            <i class="fa-solid fa-magnifying-glass text-xs md:text-sm"></i>
+                        </span>
+                        <input type="text" id="universal-search" oninput="handleUniversalSearch(this.value)" placeholder="Search..." class="w-full pl-8 md:pl-10 pr-2 md:pr-4 py-1.5 md:py-2 bg-red-700/50 hover:bg-red-700 focus:bg-white focus:text-slate-900 text-white placeholder-red-200 border border-transparent focus:border-red-400 rounded-xl text-xs md:text-sm transition-all outline-none shadow-inner truncate">
+                    </div>
+                    <button onclick="openAdvancedSearchModal()" class="shrink-0 w-8 h-8 md:w-9 md:h-9 flex items-center justify-center bg-red-700/50 hover:bg-white hover:text-red-600 text-white rounded-xl transition-all shadow-sm group" title="Advanced Search">
+                        <i class="fa-solid fa-sliders text-xs md:text-sm transition-transform group-active:scale-90"></i>
+                    </button>
+                </div>
+                
+                <button onclick="openQuickAddModal()" class="flex items-center gap-1.5 md:gap-2 bg-white hover:bg-gray-100 text-red-600 font-bold px-2.5 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm shadow-md transition-all transform active:scale-95 shrink-0">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span class="hidden md:inline">Add Contact</span>
+                </button>
+                <button onclick="exportToExcel()" title="Export Excel" class="p-1.5 md:p-2.5 text-white/80 hover:text-white bg-red-700/50 hover:bg-red-700 rounded-xl transition-all border border-transparent flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-file-excel text-sm md:text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Body Wrapper (Content + Right Sidebar) -->
+        <div class="flex flex-1 overflow-hidden relative w-full">
+            
+            <!-- Main Content Area -->
+            <!-- Note: pb-16 added on mobile to prevent content hiding behind bottom nav -->
+            <main class="flex-1 flex flex-col h-full overflow-hidden relative z-10 bg-white pb-16 lg:pb-0">
+                <!-- Dynamic Viewport Area -->
+                <div id="main-viewport" class="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 md:p-6 w-full">
+                    <!-- Content injected dynamically -->
+                </div>
+            </main>
+
+            <!-- Desktop Right Menu Sidebar -->
+            <aside id="desktop-menu" class="hidden lg:flex flex-col w-72 bg-slate-900 border-l border-slate-800 shrink-0 z-20 shadow-2xl relative">
+                <div class="p-5 border-b border-slate-800">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1"><i class="fa-solid fa-bars-staggered mr-2"></i> Main Menu</h2>
+                    <p class="text-[10px] text-slate-500">Navigation & Controls</p>
+                </div>
+                
+                <nav class="flex-1 py-4 overflow-y-auto custom-scrollbar">
+                    <a href="#" onclick="switchTab('dashboard')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all bg-red-600 text-white shadow-md shadow-red-600/20" data-tab="dashboard">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+                    </a>
+                    <a href="#" onclick="switchTab('contacts')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300" data-tab="contacts">
+                        <i class="fa-solid fa-address-book w-5 text-center"></i> Contacts Directory
+                    </a>
+                    <a href="#" onclick="switchTab('followups')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300" data-tab="followups">
+                        <i class="fa-solid fa-calendar-check w-5 text-center"></i> Tasks & Follow-ups
+                    </a>
+                    <a href="#" onclick="switchTab('inactive')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300 relative" data-tab="inactive">
+                        <i class="fa-solid fa-user-clock w-5 text-center"></i> Inactive Alarms
+                        <span id="inactive-badge-desktop" class="absolute right-4 bg-amber-500 text-slate-950 font-bold text-xs px-2 py-0.5 rounded-full">0</span>
+                    </a>
+                    <a href="#" onclick="switchTab('analytics')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300" data-tab="analytics">
+                        <i class="fa-solid fa-chart-line w-5 text-center"></i> Insights & Analytics
+                    </a>
+                    <a href="#" onclick="switchTab('excel-sync')" class="nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300" data-tab="excel-sync">
+                        <i class="fa-solid fa-file-excel w-5 text-center"></i> Excel Data Hub (.xlsx)
+                    </a>
+                </nav>
+
+                <!-- Quick Stats in Right Sidebar -->
+                <div class="p-4 m-4 rounded-xl bg-slate-800/60 border border-slate-700/50 text-xs space-y-2 mt-auto">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Total Contacts:</span>
+                        <span id="sidebar-total-contacts" class="font-bold text-white">0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>VIP Connections:</span>
+                        <span id="sidebar-vip-contacts" class="font-bold text-red-400">0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Excel Storage:</span>
+                        <span class="font-bold text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-circle text-[8px]"></i> Full Sync</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Mobile & Tablet Bottom Menu -->
+        <nav id="mobile-menu" class="lg:hidden fixed bottom-0 left-0 w-full h-16 bg-slate-900 border-t border-slate-800 flex items-center justify-around z-40 px-1 pb-safe shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.2)]">
+            <a href="#" onclick="switchTab('dashboard')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-red-500 transition-colors" data-tab="dashboard">
+                <i class="fa-solid fa-chart-pie text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Home</span>
+            </a>
+            <a href="#" onclick="switchTab('contacts')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors" data-tab="contacts">
+                <i class="fa-solid fa-address-book text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Directory</span>
+            </a>
+            <a href="#" onclick="switchTab('followups')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors" data-tab="followups">
+                <i class="fa-solid fa-calendar-check text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Tasks</span>
+            </a>
+            <a href="#" onclick="switchTab('inactive')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors relative" data-tab="inactive">
+                <i class="fa-solid fa-user-clock text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Alerts</span>
+                <span id="inactive-badge-mobile" class="absolute top-1 right-2 w-2.5 h-2.5 bg-amber-500 rounded-full border border-slate-900 hidden"></span>
+            </a>
+            <a href="#" onclick="switchTab('analytics')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors" data-tab="analytics">
+                <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Stats</span>
+            </a>
+            <a href="#" onclick="switchTab('excel-sync')" class="nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors" data-tab="excel-sync">
+                <i class="fa-solid fa-file-excel text-lg mb-1"></i>
+                <span class="text-[9px] font-bold tracking-wide">Data</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <!-- Contact Details / Profile Modal -->
+    <div id="contact-modal" class="fixed inset-0 z-[60] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-4xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in relative">
+            <!-- Poster Design Header -->
+            <div id="contact-modal-header" class="relative p-5 sm:p-8 poster-bg-dark text-white overflow-hidden shrink-0">
+                <!-- Abstract Blur Shapes -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-red-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                        <div id="modal-profile-avatar" class="w-14 h-14 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md text-white font-black flex items-center justify-center overflow-hidden shadow-xl animate-text-reveal text-xl sm:text-3xl" style="animation-delay: 0.05s;">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight animate-text-reveal truncate" id="modal-contact-title" style="animation-delay: 0.1s;">Contact Profile</h3>
+                            <p id="modal-contact-subtitle" class="text-slate-300 text-xs sm:text-sm mt-1 animate-text-reveal truncate" style="animation-delay: 0.15s;">Professional</p>
+                        </div>
+                    </div>
+                    <button onclick="closeContactModal()" class="shrink-0 text-white/60 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.2s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="contact-modal-body" class="p-4 sm:p-6 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1 space-y-6 bg-slate-50/50">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Contact Form Modal -->
+    <div id="add-contact-modal" class="fixed inset-0 z-[70] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-8 poster-bg-red text-white overflow-hidden shrink-0">
+                <div class="absolute -top-10 -right-10 w-48 h-48 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-32 h-32 bg-black/10 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 id="form-modal-title" class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight animate-text-reveal truncate" style="animation-delay: 0.1s;">Add New Contact</h3>
+                        <p class="text-red-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" style="animation-delay: 0.2s;">Expand your professional & personal network.</p>
+                    </div>
+                    <button onclick="closeAddContactModal()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.3s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <form id="contact-form" onsubmit="saveContactForm(event)" class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-white">
+                <input type="hidden" id="edit-contact-id">
+                
+                <!-- Profile Picture Upload Section -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm animate-text-reveal" style="animation-delay: 0.2s;">
+                    <div id="preview-avatar-container" class="w-16 h-16 shrink-0 rounded-2xl poster-bg-red text-white font-bold text-2xl flex items-center justify-center overflow-hidden shadow-md">
+                        <span id="preview-avatar-initial">C</span>
+                        <img id="preview-avatar-img" src="" class="w-full h-full object-cover hidden">
+                    </div>
+                    <div class="flex-1 min-w-0 w-full">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Profile Picture</label>
+                        <input type="file" id="field-photo" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer transition-all outline-none">
+                        <input type="hidden" id="field-photo-base64">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-text-reveal" style="animation-delay: 0.3s;">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Full Name *</label>
+                        <input type="text" id="field-name" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nickname</label>
+                        <input type="text" id="field-nickname" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mobile Number *</label>
+                        <input type="text" id="field-mobile" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp Number</label>
+                        <input type="text" id="field-whatsapp" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
+                        <input type="email" id="field-email" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Country</label>
+                        <input type="text" id="field-country" value="Bangladesh" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">District</label>
+                        <input type="text" id="field-district" placeholder="e.g. Dhaka" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Area / Location</label>
+                        <input type="text" id="field-area" placeholder="e.g. Gulshan" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Profession</label>
+                        <input type="text" id="field-profession" placeholder="e.g. Software Engineer" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Company / Organization</label>
+                        <input type="text" id="field-company" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Designation</label>
+                        <input type="text" id="field-designation" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Relationship Type</label>
+                        <select id="field-rel-type" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="Client">Client</option>
+                            <option value="Colleague">Colleague</option>
+                            <option value="Friend">Friend</option>
+                            <option value="Family">Family</option>
+                            <option value="Mentor">Mentor</option>
+                            <option value="Partner">Partner</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Priority</label>
+                        <select id="field-priority" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                            <option value="High">High</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Birthday</label>
+                        <input type="date" id="field-birthday" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Tags (Comma separated)</label>
+                        <input type="text" id="field-tags" placeholder="client, vip, tech, local" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Address</label>
+                        <textarea id="field-address" rows="2" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all custom-scrollbar shadow-sm"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">General Notes & Important Reminder Note</label>
+                        <textarea id="field-notes" rows="3" placeholder="Important things to remember about this person..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all custom-scrollbar shadow-sm"></textarea>
+                    </div>
+                </div>
+                <div class="pt-5 pb-2 flex flex-col sm:flex-row justify-end gap-3 border-t border-slate-200 mt-2 animate-text-reveal" style="animation-delay: 0.4s;">
+                    <button type="button" onclick="closeAddContactModal()" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-100 transition-all active:scale-95 text-center shadow-sm">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md shadow-red-600/30 transition-all active:scale-95 text-center">Save Contact</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Log Conversation Modal -->
+    <div id="log-conv-modal" class="fixed inset-0 z-[70] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-8 poster-bg-emerald text-white overflow-hidden shrink-0">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight animate-text-reveal truncate" style="animation-delay: 0.1s;">Log Interaction</h3>
+                        <p class="text-emerald-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" style="animation-delay: 0.2s;">Record conversation history securely.</p>
+                    </div>
+                    <button onclick="closeLogConvModal()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.3s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <form id="conv-form" onsubmit="saveConversationForm(event)" class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-white">
+                <input type="hidden" id="conv-contact-id">
+                <div class="animate-text-reveal" style="animation-delay: 0.2s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Interaction Type</label>
+                    <select id="conv-type" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm cursor-pointer">
+                        <option value="Call">Call</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Meeting">Meeting</option>
+                        <option value="Email">Email</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4 animate-text-reveal" style="animation-delay: 0.3s;">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+                        <input type="date" id="conv-date" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Time</label>
+                        <input type="time" id="conv-time" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm">
+                    </div>
+                </div>
+                <div class="animate-text-reveal" style="animation-delay: 0.35s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Mood / Sentiment</label>
+                    <select id="conv-mood" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm cursor-pointer">
+                        <option value="😊 Positive / Friendly">😊 Positive / Friendly</option>
+                        <option value="🤝 Professional / Neutral">🤝 Professional / Neutral</option>
+                        <option value="🚀 Excited / High Energy">🚀 Excited / High Energy</option>
+                        <option value="⚠️ Urgent / Concerned">⚠️ Urgent / Concerned</option>
+                    </select>
+                </div>
+                <div class="animate-text-reveal" style="animation-delay: 0.4s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Conversation Summary</label>
+                    <input type="text" id="conv-summary" placeholder="e.g. Discussed new project timeline..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm">
+                </div>
+                <div class="animate-text-reveal" style="animation-delay: 0.45s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Detailed Notes & Action Items</label>
+                    <textarea id="conv-notes" rows="3" placeholder="Key takeaways and action items..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all custom-scrollbar shadow-sm"></textarea>
+                </div>
+                <div class="pt-5 pb-1 flex flex-col sm:flex-row justify-end gap-3 border-t border-slate-200 mt-2 animate-text-reveal" style="animation-delay: 0.5s;">
+                    <button type="button" onclick="closeLogConvModal()" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-100 transition-all active:scale-95 text-center shadow-sm">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-md shadow-emerald-600/30 transition-all active:scale-95 text-center">Save Interaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Schedule Follow-up Modal -->
+    <div id="schedule-modal" class="fixed inset-0 z-[70] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-8 poster-bg-amber text-white overflow-hidden shrink-0">
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight animate-text-reveal truncate" style="animation-delay: 0.1s;">Schedule Follow-up</h3>
+                        <p class="text-amber-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" style="animation-delay: 0.2s;">Never miss a connection again.</p>
+                    </div>
+                    <button onclick="closeScheduleModal()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.3s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <form id="schedule-form" onsubmit="saveScheduleForm(event)" class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-white">
+                <input type="hidden" id="sched-contact-id">
+                <div class="animate-text-reveal" style="animation-delay: 0.2s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Follow-up Type</label>
+                    <select id="sched-type" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm cursor-pointer">
+                        <option value="Next Call">Next Call</option>
+                        <option value="Next Meeting">Next Meeting</option>
+                        <option value="Next WhatsApp">Next WhatsApp</option>
+                        <option value="Next Email">Next Email</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4 animate-text-reveal" style="animation-delay: 0.3s;">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+                        <input type="date" id="sched-date" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Time</label>
+                        <input type="time" id="sched-time" value="10:00" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm">
+                    </div>
+                </div>
+                <div class="animate-text-reveal" style="animation-delay: 0.4s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Reminder Notice Before</label>
+                    <select id="sched-reminder-days" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm cursor-pointer">
+                        <option value="1">1 Day Before</option>
+                        <option value="2" selected>2 Days Before</option>
+                        <option value="3">3 Days Before</option>
+                        <option value="5">5 Days Before</option>
+                        <option value="7">7 Days Before</option>
+                    </select>
+                </div>
+                <div class="animate-text-reveal" style="animation-delay: 0.45s;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Notes / Agenda</label>
+                    <input type="text" id="sched-notes" placeholder="What to discuss..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm">
+                </div>
+                <div class="pt-5 pb-1 flex flex-col sm:flex-row justify-end gap-3 border-t border-slate-200 mt-2 animate-text-reveal" style="animation-delay: 0.5s;">
+                    <button type="button" onclick="closeScheduleModal()" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-100 transition-all active:scale-95 text-center shadow-sm">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-600/30 transition-all active:scale-95 text-center">Schedule Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Advanced Search Modal -->
+    <div id="advanced-search-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-3xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in relative">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-6 poster-bg-red text-white overflow-hidden shrink-0">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight animate-text-reveal truncate" style="animation-delay: 0.1s;">Advanced Dynamic Search</h3>
+                        <p class="text-red-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" style="animation-delay: 0.15s;">Apply multi-step filters to find exact connections.</p>
+                    </div>
+                    <button onclick="closeAdvancedSearchModal()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.2s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden custom-scrollbar bg-white flex-1">
+                <!-- 5-Step Search Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 animate-text-reveal" style="animation-delay: 0.25s;">
+                    <div class="md:col-span-3">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">1. Overall Search</label>
+                        <input type="text" id="adv-search-text" oninput="renderAdvancedSearchResults()" placeholder="Type any name, note, tag or info..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">2. Profession</label>
+                        <select id="adv-search-profession" onchange="renderAdvancedSearchResults()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">3. District</label>
+                        <select id="adv-search-district" onchange="renderAdvancedSearchResults()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">4. Area</label>
+                        <select id="adv-search-area" onchange="renderAdvancedSearchResults()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">5. Company</label>
+                        <select id="adv-search-company" onchange="renderAdvancedSearchResults()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all shadow-sm cursor-pointer">
+                            <option value="All">All</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Dynamic Results List -->
+                <div class="mt-2 border-t border-slate-200 pt-4 flex-1 flex flex-col min-h-0 animate-text-reveal" style="animation-delay: 0.35s;">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 flex justify-between items-center">
+                        Search Results 
+                        <span id="adv-search-count" class="bg-red-100 text-red-700 px-2 py-0.5 rounded-md text-xs font-black shadow-sm">0 found</span>
+                    </h4>
+                    <div id="adv-search-results" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 pb-4 min-h-[200px] md:min-h-[250px]">
+                        <!-- Results dynamically injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact History Report Modal -->
+    <div id="history-modal" class="fixed inset-0 z-[85] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-3xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in relative">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-6 poster-bg-dark text-white overflow-hidden shrink-0">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight animate-text-reveal truncate" id="history-modal-title" style="animation-delay: 0.1s;">History Report</h3>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" id="history-modal-subtitle" style="animation-delay: 0.15s;">Communication timeline and analytics.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="history-download-btn" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 animate-text-reveal" style="animation-delay: 0.15s;">
+                            <i class="fa-solid fa-file-pdf"></i> <span class="hidden sm:inline">Download PDF</span>
+                        </button>
+                        <button onclick="closeHistoryModal()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.2s;">
+                            <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 sm:p-6 flex flex-col gap-6 overflow-y-auto overflow-x-hidden custom-scrollbar bg-slate-50 flex-1">
+                <!-- Communication Graph -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm animate-text-reveal" style="animation-delay: 0.25s;">
+                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-chart-area text-blue-500"></i> Interaction Frequency Curve
+                    </h4>
+                    <div class="relative h-48 sm:h-64 w-full flex items-center justify-center">
+                        <canvas id="history-interaction-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Complete Log List -->
+                <div class="animate-text-reveal" style="animation-delay: 0.35s;">
+                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-list text-slate-500"></i> Comprehensive History Log
+                    </h4>
+                    <div id="history-log-container" class="space-y-3">
+                        <!-- Dynamically Injected History Log -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Detail Modal -->
+    <div id="timeline-detail-modal" class="fixed inset-0 z-[80] bg-slate-900/60 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-backdrop">
+        <div class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[98dvh] sm:max-h-[90dvh] flex flex-col animate-spring-in relative">
+            <!-- Poster Design Header -->
+            <div class="relative p-5 sm:p-6 poster-bg-red text-white overflow-hidden shrink-0">
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-20 flex justify-between items-start gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight animate-text-reveal truncate" id="timeline-detail-title" style="animation-delay: 0.1s;">Interaction</h3>
+                        <p class="text-red-100 text-xs sm:text-sm mt-1 animate-text-reveal truncate" id="timeline-detail-subtitle" style="animation-delay: 0.15s;">Date & Time</p>
+                    </div>
+                    <button onclick="closeTimelineDetail()" class="shrink-0 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 sm:p-2.5 rounded-full transition-all animate-text-reveal backdrop-blur-md relative z-30 flex items-center justify-center" style="animation-delay: 0.2s;">
+                        <i class="fa-solid fa-xmark text-base sm:text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto overflow-x-hidden custom-scrollbar bg-slate-50 flex-1" id="timeline-detail-body">
+                <!-- Dynamically Injected Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript Logic -->
+    <script>
+        // State Management
+        let appData = {
+            contacts: [],
+            conversations: [], 
+            followUps: [],     
+            memories: [],      
+            settings: { inactiveDays: 30 }
+        };
+
+        let currentTab = 'dashboard';
+        let searchQuery = '';
+        
+        // Globals for slideshow to allow proper cleanup
+        let liveClockInterval;
+        let hubSlideInterval;
+
+        // Initial Seed Data if empty
+        function initSeedData() {
+            const saved = localStorage.getItem('connectonary_db');
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                } catch(e) { console.error(e); }
+            }
+
+            if (!appData.contacts || appData.contacts.length === 0) {
+                const today = new Date().toISOString().split('T')[0];
+                const pastDate = new Date(Date.now() - 35 * 86400000).toISOString().split('T')[0];
+                
+                appData.contacts = [
+                    {
+                        id: 'c1',
+                        name: 'Rahim Ahmed',
+                        nickname: 'Rahim',
+                        mobile: '+8801711223344',
+                        whatsapp: '+8801711223344',
+                        email: 'rahim.ahmed@example.com',
+                        country: 'Bangladesh',
+                        district: 'Dhaka',
+                        area: 'Gulshan',
+                        profession: 'Software Architect',
+                        company: 'Tech Innovators Ltd',
+                        designation: 'CTO',
+                        relType: 'Client',
+                        priority: 'VIP',
+                        tags: 'vip, tech, client', // Using string based for easier parsing
+                        birthday: '1988-05-14',
+                        address: 'House 12, Road 4, Gulshan-2, Dhaka',
+                        notes: 'Loves black coffee and cloud computing discussions. Prefers morning meetings.',
+                        photo: '',
+                        createdAt: pastDate
+                    },
+                    {
+                        id: 'c2',
+                        name: 'Nusrat Jahan',
+                        nickname: 'Nusrat',
+                        mobile: '+8801822334455',
+                        whatsapp: '+8801822334455',
+                        email: 'nusrat.j@example.com',
+                        country: 'Bangladesh',
+                        district: 'Chattogram',
+                        area: 'GEC Circle',
+                        profession: 'Product Manager',
+                        company: 'Digital Solutions',
+                        designation: 'Senior PM',
+                        relType: 'Colleague',
+                        priority: 'High',
+                        tags: 'colleague, agile',
+                        birthday: '1992-09-22',
+                        address: 'Nasirabad, Chattogram',
+                        notes: 'Expert in UX research. Planning to launch regional meetup in Q3.',
+                        photo: '',
+                        createdAt: pastDate
+                    }
+                ];
+
+                appData.conversations = [
+                    {
+                        id: 'conv1',
+                        contactId: 'c1',
+                        type: 'Meeting',
+                        date: pastDate,
+                        time: '11:30',
+                        summary: 'Quarterly review & cloud migration strategy',
+                        notes: 'Agreed on migrating core microservices by next month. Rahim suggested AWS CDK.',
+                        mood: '🚀 Excited / High Energy'
+                    }
+                ];
+
+                appData.followUps = [
+                    {
+                        id: 'fu1',
+                        contactId: 'c1',
+                        type: 'Next Call',
+                        date: new Date().toISOString().split('T')[0],
+                        time: '14:00',
+                        reminderDays: 2,
+                        notes: 'Follow up on AWS migration progress and budget approval.',
+                        completed: false
+                    }
+                ];
+                
+                appData.memories = [];
+
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('connectonary_db', JSON.stringify(appData));
+            updateSidebarStats();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-red-600 text-white',
+                warning: 'bg-amber-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-triangle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-bell'
+            };
+
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl font-medium text-sm transition-all transform translate-y-2 opacity-0 ${bgColors[type] || bgColors.success}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-lg"></i><span class="flex-1">${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // --- View Controllers and Navigation ---
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Clean up intervals when switching tabs
+            clearInterval(hubSlideInterval);
+            clearInterval(liveClockInterval);
+            
+            // Update Desktop Right Menu active states
+            document.querySelectorAll('.nav-link-desktop').forEach(link => {
+                if (link.getAttribute('data-tab') === tabId) {
+                    link.className = 'nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all bg-red-600 text-white shadow-md shadow-red-600/20';
+                } else {
+                    link.className = 'nav-link-desktop flex items-center gap-3 px-4 py-3 mx-3 my-1 rounded-xl text-sm font-medium transition-all hover:bg-slate-800 text-slate-300';
+                }
+            });
+
+            // Update Mobile Bottom Menu active states
+            document.querySelectorAll('.nav-link-mobile').forEach(link => {
+                if (link.getAttribute('data-tab') === tabId) {
+                    link.className = 'nav-link-mobile flex flex-col items-center justify-center w-full h-full text-red-500 transition-colors';
+                } else {
+                    link.className = 'nav-link-mobile flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors';
+                }
+            });
+
+            renderViewport();
+        }
+
+        function updateSidebarStats() {
+            document.getElementById('sidebar-total-contacts').innerText = appData.contacts.length;
+            const vipCount = appData.contacts.filter(c => c.priority === 'VIP' || c.priority === 'High').length;
+            document.getElementById('sidebar-vip-contacts').innerText = vipCount;
+
+            const inactiveCount = getInactiveContacts().length;
+            
+            // Update desktop badge
+            document.getElementById('inactive-badge-desktop').innerText = inactiveCount;
+            
+            // Update mobile badge indicator
+            const mobileBadge = document.getElementById('inactive-badge-mobile');
+            if (inactiveCount > 0) {
+                mobileBadge.classList.remove('hidden');
+            } else {
+                mobileBadge.classList.add('hidden');
+            }
+        }
+
+        function getLastInteractionDate(contactId) {
+            const contactConvs = appData.conversations.filter(c => c.contactId === contactId);
+            if (contactConvs.length === 0) {
+                const contact = appData.contacts.find(c => c.id === contactId);
+                return contact ? (contact.createdAt || new Date().toISOString().split('T')[0]) : new Date().toISOString().split('T')[0];
+            }
+            contactConvs.sort((a,b) => new Date(b.date) - new Date(a.date));
+            return contactConvs[0].date;
+        }
+
+        function getRelationshipHealth(contactId) {
+            const lastDate = new Date(getLastInteractionDate(contactId));
+            const diffDays = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
+
+            if (diffDays <= 15) return { label: 'Excellent', color: 'bg-emerald-100 text-emerald-700 border-emerald-300' };
+            if (diffDays <= 30) return { label: 'Good', color: 'bg-blue-100 text-blue-700 border-blue-300' };
+            if (diffDays <= 60) return { label: 'Needs Attention', color: 'bg-amber-100 text-amber-700 border-amber-300' };
+            return { label: 'At Risk', color: 'bg-rose-100 text-rose-700 border-rose-300' };
+        }
+
+        function getInactiveContacts() {
+            const threshold = appData.settings.inactiveDays || 30;
+            const today = new Date();
+            return appData.contacts.filter(c => {
+                const lastDate = new Date(getLastInteractionDate(c.id));
+                const diffDays = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+                return diffDays >= threshold;
+            });
+        }
+
+        // --- Building View Components ---
+        function renderViewport() {
+            const viewport = document.getElementById('main-viewport');
+            viewport.innerHTML = '';
+
+            if (currentTab === 'dashboard') {
+                viewport.innerHTML = renderDashboardView();
+                checkInactiveAlerts();
+                setTimeout(startDashboardScripts, 50); // Initialize Hub and Chart after DOM injection
+            } else if (currentTab === 'contacts') {
+                viewport.innerHTML = renderContactsView();
+            } else if (currentTab === 'followups') {
+                viewport.innerHTML = renderFollowUpsView();
+            } else if (currentTab === 'inactive') {
+                viewport.innerHTML = renderInactiveView();
+            } else if (currentTab === 'analytics') {
+                viewport.innerHTML = renderAnalyticsView();
+                setTimeout(initCharts, 50);
+            } else if (currentTab === 'excel-sync') {
+                viewport.innerHTML = renderExcelSyncView();
+            } else if (currentTab === 'search-results') {
+                viewport.innerHTML = renderGlobalSearchView();
+            }
+        }
+
+        function renderDashboardView() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayFollowUps = appData.followUps.filter(f => f.date === todayStr && !f.completed);
+            const pendingFollowUps = appData.followUps.filter(f => !f.completed);
+            const vipContacts = appData.contacts.filter(c => c.priority === 'VIP' || c.priority === 'High');
+            const recentContacts = [...appData.contacts].reverse().slice(0, 5);
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            // Generate content for slideshow slides
+            let slidesHTML = `
+                <!-- Slide 1: Welcome & Overview -->
+                <div class="hub-slide absolute inset-0 transition-opacity duration-700 opacity-100 flex flex-col justify-center items-center text-center z-10">
+                    <h3 class="text-xs md:text-sm font-bold text-slate-400 tracking-[0.2em] uppercase mb-2"><i class="fa-solid fa-satellite-dish mr-1 text-red-500"></i> Connectonary Hub</h3>
+                    <h2 class="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight font-mono" id="hub-clock">${timeStr}</h2>
+                    <div class="flex gap-8 md:gap-16 justify-center mt-2">
+                        <div>
+                            <div class="text-2xl md:text-4xl font-black text-red-500">${appData.contacts.length}</div>
+                            <div class="text-[10px] md:text-xs text-slate-400 uppercase tracking-widest mt-1">Network Size</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl md:text-4xl font-black text-emerald-400">${vipContacts.length}</div>
+                            <div class="text-[10px] md:text-xs text-slate-400 uppercase tracking-widest mt-1">Priority VIPs</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2: Today's Action Items -->
+                <div class="hub-slide absolute inset-0 transition-opacity duration-700 opacity-0 pointer-events-none flex flex-col justify-center z-10 px-4 md:px-12">
+                    <h3 class="text-xs font-bold text-amber-400 tracking-wider uppercase mb-4 flex items-center"><i class="fa-solid fa-bolt mr-2"></i> Today's Action Items</h3>
+                    ${todayFollowUps.length === 0 ?
+                        `<p class="text-slate-300 text-sm md:text-base font-medium bg-slate-800/40 p-4 rounded-xl border border-slate-700 backdrop-blur-sm">No urgent tasks scheduled for today. Explore your network.</p>` :
+                        `<div class="space-y-3 w-full">
+                            ${todayFollowUps.slice(0, 2).map(fu => {
+                                const c = appData.contacts.find(x => x.id === fu.contactId);
+                                return `
+                                <div class="bg-slate-800/60 p-3 md:p-4 rounded-xl border border-slate-700 backdrop-blur-sm flex items-center gap-3 shadow-lg">
+                                    <div class="w-10 h-10 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="font-bold text-white text-sm md:text-base truncate">${c ? c.name : 'Unknown'}</span>
+                                            <span class="text-[10px] md:text-xs text-amber-400 font-bold bg-amber-400/10 px-2 py-0.5 rounded">${fu.time || 'TBD'}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-400 truncate">${fu.notes || 'No agenda notes'}</p>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>`
+                    }
+                </div>
+
+                <!-- Slide 3: Network Analytics -->
+                <div class="hub-slide absolute inset-0 transition-opacity duration-700 opacity-0 pointer-events-none flex flex-col justify-center z-10 px-4 md:px-12">
+                     <h3 class="text-xs font-bold text-blue-400 tracking-wider uppercase mb-3 flex items-center"><i class="fa-solid fa-chart-pie mr-2"></i> Priority Distribution</h3>
+                     <div class="flex items-center justify-between gap-6 h-[120px] md:h-[140px] bg-slate-800/40 p-4 rounded-xl border border-slate-700 backdrop-blur-sm">
+                        <div class="flex-1 max-w-[150px] md:max-w-[200px] h-full relative">
+                            <canvas id="hubMiniChart"></canvas>
+                        </div>
+                        <div class="flex-1 space-y-2 text-xs md:text-sm text-slate-300">
+                            <p class="font-medium">Visualizing your relationship portfolio.</p>
+                            <p class="text-[10px] text-slate-500">Keep expanding and nurturing your network to balance priorities effectively.</p>
+                        </div>
+                     </div>
+                </div>
+            `;
+
+            let hubDisplayHTML = `
+                <div class="w-full bg-slate-900 rounded-3xl p-6 md:p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-slate-800 relative overflow-hidden min-h-[260px] md:min-h-[300px] flex flex-col mb-6 animate-slide-up group">
+                    <!-- Animated Background Gradient -->
+                    <div class="absolute -top-32 -right-32 w-80 h-80 bg-red-600/10 rounded-full blur-3xl pointer-events-none transition-transform duration-1000 group-hover:scale-110"></div>
+                    <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative flex-1 w-full h-full max-w-3xl mx-auto">
+                        ${slidesHTML}
+                    </div>
+
+                    <!-- Slide Indicators -->
+                    <div class="flex justify-center gap-3 mt-6 z-20 relative">
+                        <button class="w-2.5 h-2.5 rounded-full bg-red-500 hub-dot transition-colors cursor-default"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-slate-700 hub-dot transition-colors cursor-default"></button>
+                        <button class="w-2.5 h-2.5 rounded-full bg-slate-700 hub-dot transition-colors cursor-default"></button>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <div class="space-y-6 max-w-7xl mx-auto">
+                    <!-- Responsive Display Vibe Hub Slideshow -->
+                    ${hubDisplayHTML}
+
+                    <!-- Quick Metrics Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                        <div onclick="switchTab('followups')" class="bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-amber-300 transition-all cursor-pointer transform hover:-translate-y-1 animate-slide-up" style="animation-delay: 0.1s;">
+                            <div class="flex items-center justify-between">
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg md:text-xl shadow-sm">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                </div>
+                                <span class="text-2xl md:text-3xl font-black text-slate-900">${todayFollowUps.length}</span>
+                            </div>
+                            <h3 class="text-xs md:text-sm font-bold text-slate-500 mt-3 md:mt-4">Today's Follow-ups</h3>
+                        </div>
+                        <div onclick="switchTab('followups')" class="bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-red-300 transition-all cursor-pointer transform hover:-translate-y-1 animate-slide-up" style="animation-delay: 0.15s;">
+                            <div class="flex items-center justify-between">
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg md:text-xl shadow-sm">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+                                <span class="text-2xl md:text-3xl font-black text-slate-900">${pendingFollowUps.length}</span>
+                            </div>
+                            <h3 class="text-xs md:text-sm font-bold text-slate-500 mt-3 md:mt-4">Pending Tasks</h3>
+                        </div>
+                        <div onclick="switchTab('inactive')" class="bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-rose-300 transition-all cursor-pointer transform hover:-translate-y-1 animate-slide-up" style="animation-delay: 0.2s;">
+                            <div class="flex items-center justify-between">
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg md:text-xl shadow-sm">
+                                    <i class="fa-solid fa-user-slash"></i>
+                                </div>
+                                <span class="text-2xl md:text-3xl font-black text-slate-900">${getInactiveContacts().length}</span>
+                            </div>
+                            <h3 class="text-xs md:text-sm font-bold text-slate-500 mt-3 md:mt-4">Inactive Contacts</h3>
+                        </div>
+                        <div onclick="switchTab('contacts')" class="bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-300 transition-all cursor-pointer transform hover:-translate-y-1 animate-slide-up" style="animation-delay: 0.25s;">
+                            <div class="flex items-center justify-between">
+                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg md:text-xl shadow-sm">
+                                    <i class="fa-solid fa-crown"></i>
+                                </div>
+                                <span class="text-2xl md:text-3xl font-black text-slate-900">${vipContacts.length}</span>
+                            </div>
+                            <h3 class="text-xs md:text-sm font-bold text-slate-500 mt-3 md:mt-4">VIP Connections</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                        <!-- Today's Tasks List -->
+                        <div class="bg-slate-50 rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm flex flex-col animate-slide-up" style="animation-delay: 0.3s;">
+                            <div class="flex items-center justify-between mb-5">
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm md:text-base">
+                                    <i class="fa-solid fa-bell text-amber-500"></i> Today's Tasks
+                                </h3>
+                                <span class="text-xs font-bold px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full shadow-sm">${todayFollowUps.length} Due</span>
+                            </div>
+                            <div class="flex-1 overflow-y-auto space-y-3 max-h-80 custom-scrollbar pr-1">
+                                ${todayFollowUps.length === 0 ? `
+                                    <div class="text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200 shadow-inner">
+                                        <i class="fa-solid fa-mug-hot text-3xl mb-3 text-slate-300"></i>
+                                        <p class="text-sm font-medium">No follow-ups scheduled for today. Relax!</p>
+                                    </div>
+                                ` : todayFollowUps.map(fu => {
+                                    const contact = appData.contacts.find(c => c.id === fu.contactId) || { name: 'Unknown' };
+                                    return `
+                                        <div class="flex items-center justify-between p-3.5 md:p-4 bg-white rounded-2xl border border-slate-200 hover:border-red-300 shadow-sm transition-colors">
+                                            <div class="min-w-0 pr-3">
+                                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                                    <span class="font-bold text-slate-900 text-sm truncate max-w-full">${contact.name}</span>
+                                                    <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-red-100 text-red-700 rounded-md shrink-0">${fu.type}</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 truncate w-full">${fu.notes || 'No agenda notes'}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 md:gap-2 shrink-0 pl-1">
+                                                <button onclick="completeFollowUp('${fu.id}')" title="Mark Done" class="w-7 h-7 md:w-9 md:h-9 flex items-center justify-center bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-700 rounded-lg md:rounded-xl transition-all shadow-sm">
+                                                    <i class="fa-solid fa-check text-[10px] md:text-base"></i>
+                                                </button>
+                                                <button onclick="openContactDetail('${contact.id}')" title="View Profile" class="w-7 h-7 md:w-9 md:h-9 flex items-center justify-center bg-slate-100 hover:bg-slate-800 hover:text-white text-slate-700 rounded-lg md:rounded-xl transition-all shadow-sm">
+                                                    <i class="fa-solid fa-eye text-[10px] md:text-base"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Recent Contacts List -->
+                        <div class="bg-slate-50 rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm flex flex-col animate-slide-up" style="animation-delay: 0.35s;">
+                            <div class="flex items-center justify-between mb-5">
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm md:text-base">
+                                    <i class="fa-solid fa-user-clock text-red-600"></i> New Contacts
+                                </h3>
+                                <button onclick="switchTab('contacts')" class="text-xs font-bold text-red-600 hover:text-red-800 transition-colors uppercase tracking-wider">View All</button>
+                            </div>
+                            <div class="flex-1 overflow-y-auto space-y-3 max-h-80 custom-scrollbar pr-1">
+                                ${recentContacts.length === 0 ? `
+                                    <div class="text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200 shadow-inner">
+                                        <p class="text-sm font-medium">No contacts added yet.</p>
+                                    </div>
+                                ` : recentContacts.map((c, idx) => {
+                                    const health = getRelationshipHealth(c.id);
+                                    const avatarHtml = c.photo ? `<img src="${c.photo}" class="w-full h-full object-cover">` : `<span class="text-sm">${c.name.charAt(0).toUpperCase()}</span>`;
+                                    return `
+                                        <div onclick="openContactDetail('${c.id}')" class="flex items-center justify-between p-3 md:p-3.5 bg-white hover:bg-red-50 rounded-2xl border border-slate-200 cursor-pointer transition-all shadow-sm hover:shadow-md group">
+                                            <div class="flex items-center gap-3 md:gap-4 min-w-0">
+                                                <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl poster-bg-red text-white font-black flex items-center justify-center overflow-hidden shadow-md shrink-0 transition-transform group-hover:scale-105">
+                                                    ${avatarHtml}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <h4 class="font-bold text-slate-900 text-sm md:text-base truncate group-hover:text-red-700 transition-colors">${c.name}</h4>
+                                                    <p class="text-[11px] md:text-xs text-slate-500 truncate">${c.profession || c.relType} • ${c.district || 'BD'}</p>
+                                                </div>
+                                            </div>
+                                            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border ${health.color} shrink-0">${health.label}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Connectonary Hub Display Scripts ---
+        function startDashboardScripts() {
+            // Clear any existing intervals
+            clearInterval(hubSlideInterval);
+            clearInterval(liveClockInterval);
+
+            // 1. Live Clock Initialization
+            const clockEl = document.getElementById('hub-clock');
+            if (clockEl) {
+                liveClockInterval = setInterval(() => {
+                    const now = new Date();
+                    clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                }, 1000);
+            }
+
+            // 2. Slideshow Logic
+            const slides = document.querySelectorAll('.hub-slide');
+            const dots = document.querySelectorAll('.hub-dot');
+            let currentIdx = 0;
+
+            if (slides.length > 1) { // Only animate if there's more than 1 slide
+                hubSlideInterval = setInterval(() => {
+                    // Hide current slide
+                    slides[currentIdx].classList.remove('opacity-100');
+                    slides[currentIdx].classList.add('opacity-0', 'pointer-events-none');
+                    dots[currentIdx].classList.replace('bg-red-500', 'bg-slate-700');
+
+                    // Move to next index
+                    currentIdx = (currentIdx + 1) % slides.length;
+
+                    // Show next slide
+                    slides[currentIdx].classList.remove('opacity-0', 'pointer-events-none');
+                    slides[currentIdx].classList.add('opacity-100');
+                    dots[currentIdx].classList.replace('bg-slate-700', 'bg-red-500');
+                }, 5000); // 5 seconds per slide
+            }
+
+            // 3. Mini Chart Initialization for Slide 3
+            const miniCtx = document.getElementById('hubMiniChart');
+            if (miniCtx) {
+                const prioCounts = {};
+                appData.contacts.forEach(c => {
+                    prioCounts[c.priority] = (prioCounts[c.priority] || 0) + 1;
+                });
+                
+                // Ensure chart destroys previous instance if it exists to avoid errors on rapid tab switching
+                if (window.hubMiniChartInstance) {
+                    window.hubMiniChartInstance.destroy();
+                }
+
+                window.hubMiniChartInstance = new Chart(miniCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(prioCounts).length > 0 ? Object.keys(prioCounts) : ['None'],
+                        datasets: [{
+                            data: Object.keys(prioCounts).length > 0 ? Object.values(prioCounts) : [1],
+                            backgroundColor: ['#ef4444', '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { 
+                                position: 'right', 
+                                labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 10 } } 
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' ' + context.label + ': ' + (Object.keys(prioCounts).length > 0 ? context.raw : 0);
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+        }
+
+        // --- Directory View Builder ---
+        function renderContactsView() {
+            const query = searchQuery.toLowerCase();
+            const filtered = appData.contacts.filter(c => 
+                c.name.toLowerCase().includes(query) ||
+                (c.mobile && c.mobile.includes(query)) ||
+                (c.profession && c.profession.toLowerCase().includes(query)) ||
+                (c.district && c.district.toLowerCase().includes(query)) ||
+                (c.company && c.company.toLowerCase().includes(query)) ||
+                (c.tags && c.tags.toLowerCase().includes(query)) // Ensure tags are string for this comparison
+            );
+
+            return `
+                <div class="space-y-4 md:space-y-6 max-w-7xl mx-auto">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-slate-50 p-4 md:p-5 rounded-3xl border border-slate-200 shadow-sm animate-slide-up" style="animation-delay: 0.05s;">
+                        <div class="w-full md:w-auto">
+                            <h2 class="text-lg md:text-xl font-black text-slate-900">Contacts Directory</h2>
+                            <p class="text-xs md:text-sm text-slate-500">Manage professional & personal relationship portfolio (${filtered.length} total)</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
+                            <div class="relative w-full sm:w-64">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-filter text-xs"></i>
+                                </span>
+                                <input type="text" oninput="searchQuery = this.value; renderViewport()" value="${searchQuery}" placeholder="Filter directory..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-red-500 transition-all shadow-sm">
+                            </div>
+                            <button onclick="openAddContactModal()" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow-md transition-all whitespace-nowrap active:scale-95">
+                                <i class="fa-solid fa-user-plus mr-1.5"></i> Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+                        ${filtered.length === 0 ? `
+                            <div class="col-span-full text-center py-16 bg-slate-50 rounded-3xl border border-slate-200 animate-slide-up shadow-sm" style="animation-delay: 0.1s;">
+                                <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 shadow-inner">
+                                    <i class="fa-solid fa-address-book text-3xl text-slate-300"></i>
+                                </div>
+                                <h3 class="text-lg font-black text-slate-700">No contacts found</h3>
+                                <p class="text-sm text-slate-500 mt-1">Try adjusting your search query or add a new contact.</p>
+                            </div>
+                        ` : filtered.map((c, index) => {
+                            const health = getRelationshipHealth(c.id);
+                            const avatarHtml = c.photo ? `<img src="${c.photo}" class="w-full h-full object-cover">` : `<span class="text-xl">${c.name.charAt(0).toUpperCase()}</span>`;
+                            const animDelay = 0.1 + ((index % 10) * 0.05);
+                            return `
+                                <div class="bg-slate-50 rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-lg transition-all transform hover:-translate-y-1.5 hover:border-red-300 flex flex-col justify-between animate-slide-up group relative overflow-hidden" style="animation-delay: ${animDelay}s; opacity: 0; animation-fill-mode: forwards;">
+                                    <div class="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-bl-full -mr-16 -mt-16 z-0 opacity-50 transition-transform group-hover:scale-110"></div>
+                                    <div class="relative z-10">
+                                        <div class="flex items-start justify-between mb-4">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-14 h-14 rounded-2xl poster-bg-red text-white font-black flex items-center justify-center overflow-hidden shadow-lg shadow-red-600/20 shrink-0">
+                                                    ${avatarHtml}
+                                                </div>
+                                                <div class="min-w-0 pr-2">
+                                                    <h3 onclick="openContactDetail('${c.id}')" class="font-black text-slate-900 text-base md:text-lg cursor-pointer hover:text-red-600 transition-colors truncate">${c.name}</h3>
+                                                    <p class="text-[11px] md:text-xs text-slate-500 font-medium truncate">${c.profession || c.relType} ${c.company ? 'at ' + c.company : ''}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center gap-2 mb-4 flex-wrap">
+                                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md border ${health.color} bg-white shadow-sm">${health.label}</span>
+                                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-white text-slate-600 border border-slate-200 rounded-md shadow-sm">PRI: ${c.priority}</span>
+                                        </div>
+
+                                        <div class="space-y-2 text-xs md:text-sm text-slate-600 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-6 flex justify-center text-red-400"><i class="fa-solid fa-phone text-[10px] md:text-xs"></i></div>
+                                                <span class="font-medium truncate">${c.mobile}</span>
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-6 flex justify-center text-red-400"><i class="fa-solid fa-location-dot text-[10px] md:text-xs"></i></div>
+                                                <span class="font-medium truncate">${c.district || 'BD'}, ${c.country}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-row items-center justify-between pt-4 mt-auto relative z-10 border-t border-slate-200/60 gap-2">
+                                        <button onclick="openContactDetail('${c.id}')" class="text-[10px] md:text-xs font-bold text-red-600 hover:text-red-800 flex items-center gap-1 transition-colors uppercase tracking-wider truncate">
+                                            Profile <i class="fa-solid fa-arrow-right text-[8px] md:text-[10px]"></i>
+                                        </button>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <button onclick="openLogConvModalFor('${c.id}')" title="Log Interaction" class="w-7 h-7 md:w-9 md:h-9 flex items-center justify-center bg-white hover:bg-emerald-600 hover:text-white border border-slate-200 hover:border-emerald-600 text-emerald-600 rounded-lg md:rounded-xl transition-all shadow-sm">
+                                                <i class="fa-solid fa-comments text-[10px] md:text-sm"></i>
+                                            </button>
+                                            <button onclick="openScheduleModalFor('${c.id}')" title="Schedule Follow-up" class="w-7 h-7 md:w-9 md:h-9 flex items-center justify-center bg-white hover:bg-amber-500 hover:text-white border border-slate-200 hover:border-amber-500 text-amber-600 rounded-lg md:rounded-xl transition-all shadow-sm">
+                                                <i class="fa-solid fa-calendar-plus text-[10px] md:text-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Building Tasks, Analytics, and Data Hub Views ---
+        function renderFollowUpsView() {
+            const pending = appData.followUps.filter(f => !f.completed);
+
+            return `
+                <div class="space-y-6 max-w-7xl mx-auto animate-fade-in">
+                    <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Follow-up & Task Manager</h2>
+                            <p class="text-xs text-slate-500">Track meetings, calls, and recurring reminders</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-3xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-red-600"></i> Pending Follow-ups (${pending.length})
+                        </h3>
+                        <div class="space-y-3">
+                            ${pending.length === 0 ? `
+                                <div class="text-center py-8 text-slate-400 bg-white rounded-2xl shadow-inner border border-dashed border-slate-200">
+                                    <p class="text-sm font-medium">No pending follow-up tasks. All clear!</p>
+                                </div>
+                                ` : pending.map(fu => {
+                                const contact = appData.contacts.find(c => c.id === fu.contactId) || { name: 'Unknown' };
+                                const isToday = fu.date === new Date().toISOString().split('T')[0];
+                                return `
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-2xl border border-slate-200 hover:border-red-300 shadow-sm gap-3 transition-colors">
+                                        <div class="flex items-start gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm mt-0.5 shrink-0">
+                                                <i class="fa-solid fa-calendar"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <span class="font-bold text-slate-900 text-sm truncate">${contact.name}</span>
+                                                    <span class="text-[10px] md:text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded-md font-bold shrink-0">${fu.type}</span>
+                                                    ${isToday ? '<span class="text-[10px] md:text-xs px-2 py-0.5 bg-rose-100 text-rose-700 rounded-md font-black shrink-0 shadow-sm">Due Today</span>' : ''}
+                                                </div>
+                                                <p class="text-xs text-slate-600 mt-1 truncate font-medium">${fu.notes || 'No agenda specified'}</p>
+                                                <p class="text-[11px] text-slate-400 mt-1 font-bold"><i class="fa-regular fa-calendar-days mr-1"></i> ${fu.date} at ${fu.time || '10:00'}</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-end gap-2 w-full sm:w-auto border-t sm:border-0 border-slate-100 pt-3 sm:pt-0 shrink-0">
+                                            <button onclick="completeFollowUp('${fu.id}')" class="flex-1 sm:flex-none flex items-center justify-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95">
+                                                <i class="fa-solid fa-check mr-1.5"></i> Mark Complete
+                                            </button>
+                                            <button onclick="deleteFollowUp('${fu.id}')" class="p-2.5 text-slate-400 bg-slate-50 hover:bg-rose-500 hover:text-white rounded-xl transition-all border border-slate-200 hover:border-transparent active:scale-95 shadow-sm">
+                                                <i class="fa-solid fa-trash text-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInactiveView() {
+            const inactiveList = getInactiveContacts();
+            const threshold = appData.settings.inactiveDays || 30;
+
+            return `
+                <div class="space-y-6 max-w-7xl mx-auto animate-fade-in">
+                    <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Inactive Relationship Monitor</h2>
+                            <p class="text-xs text-slate-500">Automatically detects contacts without interaction for over <strong>${threshold} days</strong></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-slate-600 uppercase tracking-wider">Inactivity Threshold:</label>
+                            <select onchange="updateInactivityDays(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none shadow-sm cursor-pointer focus:ring-2 focus:ring-red-500">
+                                <option value="7" ${threshold == 7 ? 'selected' : ''}>7 Days</option>
+                                <option value="15" ${threshold == 15 ? 'selected' : ''}>15 Days</option>
+                                <option value="30" ${threshold == 30 ? 'selected' : ''}>30 Days</option>
+                                <option value="60" ${threshold == 60 ? 'selected' : ''}>60 Days</option>
+                                <option value="90" ${threshold == 90 ? 'selected' : ''}>90 Days</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${inactiveList.length === 0 ? `
+                            <div class="col-span-full text-center py-16 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm">
+                                <i class="fa-solid fa-face-smile text-4xl text-emerald-500 mb-3 drop-shadow-md"></i>
+                                <h3 class="text-lg font-black text-slate-700">All relationships are active!</h3>
+                                <p class="text-sm text-slate-500 mt-1 font-medium">You have interacted with everyone within the threshold.</p>
+                            </div>
+                        ` : inactiveList.map(c => {
+                            const lastDate = getLastInteractionDate(c.id);
+                            const diffDays = Math.floor((new Date() - new Date(lastDate)) / (1000 * 60 * 60 * 24));
+                            const avatarHtml = c.photo ? `<img src="${c.photo}" class="w-full h-full object-cover">` : `<span class="text-lg">${c.name.charAt(0).toUpperCase()}</span>`;
+                            return `
+                                <div class="bg-slate-50 rounded-3xl border border-rose-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden">
+                                    <div class="absolute top-0 right-0 w-2 h-full bg-rose-500"></div>
+                                    <div>
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white font-black flex items-center justify-center overflow-hidden shadow-lg">
+                                                    ${avatarHtml}
+                                                </div>
+                                                <div>
+                                                    <h3 onclick="openContactDetail('${c.id}')" class="font-black text-slate-900 text-base cursor-pointer hover:text-red-600 transition-colors">${c.name}</h3>
+                                                    <p class="text-xs text-slate-500 font-medium">${c.profession || c.relType} • Last contact: <strong>${lastDate}</strong></p>
+                                                </div>
+                                            </div>
+                                            <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 bg-white border border-rose-200 text-rose-700 rounded-lg shadow-sm mr-2">${diffDays} Days Inactive</span>
+                                        </div>
+                                        <p class="text-xs text-slate-700 font-medium bg-white p-3 rounded-xl border border-slate-200 my-3 shadow-inner">
+                                            "You haven't interacted with ${c.name} for ${diffDays} days. Would you like to reconnect?"
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-row items-center justify-end gap-2 pt-3 border-t border-slate-200/60 mr-2">
+                                        <button onclick="openLogConvModalFor('${c.id}')" class="flex-1 sm:flex-none flex items-center justify-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95">
+                                            <i class="fa-solid fa-phone mr-1.5"></i> Call / Log
+                                        </button>
+                                        <button onclick="openScheduleModalFor('${c.id}')" class="flex-1 sm:flex-none flex items-center justify-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95">
+                                            <i class="fa-solid fa-calendar-plus mr-1.5"></i> Schedule
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAnalyticsView() {
+            return `
+                <div class="space-y-6 max-w-7xl mx-auto animate-fade-in">
+                    <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm">
+                        <h2 class="text-xl font-bold text-slate-900">Relationship Insights & Statistics</h2>
+                        <p class="text-xs text-slate-500">Analytical breakdown of your network portfolio</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Contacts by Relationship</h3>
+                            <div class="relative h-64 flex items-center justify-center bg-white rounded-2xl border border-slate-100 p-2 shadow-inner">
+                                <canvas id="chartRelTypes"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Priority Distribution</h3>
+                            <div class="relative h-64 flex items-center justify-center bg-white rounded-2xl border border-slate-100 p-2 shadow-inner">
+                                <canvas id="chartPriorities"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Interaction Log</h3>
+                            <div class="relative h-64 flex items-center justify-center bg-white rounded-2xl border border-slate-100 p-2 shadow-inner">
+                                <canvas id="chartInteractions"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initCharts() {
+            const relCounts = {};
+            appData.contacts.forEach(c => {
+                relCounts[c.relType] = (relCounts[c.relType] || 0) + 1;
+            });
+
+            const ctx1 = document.getElementById('chartRelTypes');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(relCounts),
+                        datasets: [{ data: Object.values(relCounts), backgroundColor: ['#dc2626', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#0ea5e9'] }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const prioCounts = {};
+            appData.contacts.forEach(c => {
+                prioCounts[c.priority] = (prioCounts[c.priority] || 0) + 1;
+            });
+
+            const ctx2 = document.getElementById('chartPriorities');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(prioCounts),
+                        datasets: [{ label: 'Contacts', data: Object.values(prioCounts), backgroundColor: '#dc2626' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+
+            const intCounts = {};
+            appData.conversations.forEach(i => {
+                intCounts[i.type] = (intCounts[i.type] || 0) + 1;
+            });
+
+            const ctx3 = document.getElementById('chartInteractions');
+            if (ctx3) {
+                new Chart(ctx3, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(intCounts).length > 0 ? Object.keys(intCounts) : ['No Data'],
+                        datasets: [{ data: Object.keys(intCounts).length > 0 ? Object.values(intCounts) : [1], backgroundColor: ['#10b981', '#3b82f6', '#f97316', '#a855f7'] }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        function renderExcelSyncView() {
+            return `
+                <div class="space-y-6 max-w-4xl mx-auto animate-fade-in">
+                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-black shadow-sm">
+                                <i class="fa-solid fa-file-excel"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-black text-slate-900">Excel Data Hub (.xlsx)</h2>
+                                <p class="text-xs text-slate-500 font-medium">100% Comprehensive Export and Import for all records including contacts, interactions, follow-ups, and memories.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+                            <div class="p-5 bg-white rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:shadow-lg hover:border-emerald-300 transition-all cursor-pointer group">
+                                <div>
+                                    <h3 class="font-black text-slate-900 text-sm">Export All Records</h3>
+                                    <p class="text-xs text-slate-500 mt-1 font-medium">Saves all contacts, interactions, and tasks into structured Excel sheets.</p>
+                                </div>
+                                <button onclick="exportToExcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-all shadow-md active:scale-95 transform">
+                                    <i class="fa-solid fa-download mr-2"></i> Export to .xlsx
+                                </button>
+                            </div>
+                            <div class="p-5 bg-white rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4 hover:shadow-lg hover:border-red-300 transition-all cursor-pointer group">
+                                <div>
+                                    <h3 class="font-black text-slate-900 text-sm">Import Database</h3>
+                                    <p class="text-xs text-slate-500 mt-1 font-medium">Upload your previously exported Excel (.xlsx) file to restore records.</p>
+                                </div>
+                                <label class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition-all shadow-md text-center cursor-pointer active:scale-95 transform block">
+                                    <i class="fa-solid fa-upload mr-2"></i> Upload .xlsx File
+                                    <input type="file" accept=".xlsx, .xls" onchange="importFromExcel(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Setting up Core Business Logic ---
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 200;
+                    const MAX_HEIGHT = 200;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const base64String = canvas.toDataURL('image/jpeg', 0.6);
+                    document.getElementById('field-photo-base64').value = base64String;
+                    
+                    const initialSpan = document.getElementById('preview-avatar-initial');
+                    const imgEl = document.getElementById('preview-avatar-img');
+
+                    imgEl.src = base64String;
+                    imgEl.classList.remove('hidden');
+                    initialSpan.classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openContactDetail(contactId) {
+            const contact = appData.contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            const health = getRelationshipHealth(contact.id);
+            const contactConvs = appData.conversations.filter(c => c.contactId === contactId);
+            
+            // Sort to always show the latest update at the top
+            contactConvs.sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + (a.time || '00:00'));
+                const dateB = new Date(b.date + 'T' + (b.time || '00:00'));
+                return dateB - dateA; // Descending order
+            });
+
+            const contactFu = appData.followUps.filter(f => f.contactId === contactId && !f.completed);
+            
+            appData.memories = appData.memories || [];
+            const contactMemories = appData.memories.filter(m => m.contactId === contactId);
+
+            document.getElementById('modal-contact-title').innerText = contact.name;
+            document.getElementById('modal-contact-subtitle').innerText = `${contact.profession || 'Professional'} ${contact.company ? 'at ' + contact.company : ''}`;
+            
+            const avatarHtml = contact.photo ? `<img src="${contact.photo}" class="w-full h-full object-cover">` : contact.name.charAt(0).toUpperCase();
+            document.getElementById('modal-profile-avatar').innerHTML = avatarHtml;
+
+            const body = document.getElementById('contact-modal-body');
+
+            body.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Action Buttons Card -->
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-slate-200 flex flex-col gap-3 shadow-sm animate-text-reveal" style="animation-delay: 0.25s;">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border ${health.color}">${health.label}</span>
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-100 text-slate-700 flex items-center gap-1 border border-slate-200"><i class="fa-solid fa-tag text-slate-400"></i> ${contact.relType} | ${contact.priority}</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
+                            <button onclick="openLogConvModalFor('${contact.id}')" class="w-full sm:w-auto justify-center px-2 sm:px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] sm:text-xs font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-comments"></i> Log Talk
+                            </button>
+                            <button onclick="openScheduleModalFor('${contact.id}')" class="w-full sm:w-auto justify-center px-2 sm:px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[11px] sm:text-xs font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-calendar-plus"></i> Schedule
+                            </button>
+                            <button onclick="openHistoryModal('${contact.id}')" class="w-full sm:w-auto justify-center px-2 sm:px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-[11px] sm:text-xs font-bold active:scale-95 transition-transform flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-file-contract"></i> History Report
+                            </button>
+                            <button onclick="editContact('${contact.id}')" class="w-full sm:w-auto justify-center px-2 sm:px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-[11px] sm:text-xs font-bold active:scale-95 transition-transform flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            <button onclick="deleteContact('${contact.id}')" class="w-full sm:w-auto justify-center px-2 sm:px-4 py-2.5 bg-rose-50 hover:bg-rose-500 hover:text-white border border-rose-200 hover:border-transparent text-rose-600 rounded-xl transition-all active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contact Attributes Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm animate-text-reveal" style="animation-delay: 0.3s;">
+                        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Mobile</span> <strong class="text-slate-800">${contact.mobile}</strong></div>
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">WhatsApp</span> <strong class="text-slate-800">${contact.whatsapp || 'N/A'}</strong></div>
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Email</span> <strong class="text-slate-800 break-all ml-4 text-right">${contact.email || 'N/A'}</strong></div>
+                            <div class="flex justify-between items-center"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Location</span> <strong class="text-slate-800 text-right">${contact.district || ''}, ${contact.country}</strong></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Designation</span> <strong class="text-slate-800">${contact.designation || 'N/A'}</strong></div>
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Birthday</span> <strong class="text-slate-800">${contact.birthday || 'N/A'}</strong></div>
+                            <div class="flex justify-between items-center pb-2 border-b border-slate-100"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Tags</span> <strong class="text-slate-800">${contact.tags || 'None'}</strong></div>
+                            <div class="flex justify-between items-center"><span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Added On</span> <strong class="text-slate-800">${contact.createdAt || 'N/A'}</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Memory Vault -->
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-text-reveal" style="animation-delay: 0.35s;">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h5 class="font-black text-slate-900 text-sm md:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-brain text-red-500"></i> Memory Vault
+                            </h5>
+                            <button onclick="addMemoryPrompt('${contact.id}')" class="text-xs font-bold text-red-600 hover:text-white hover:bg-red-600 bg-red-50 px-3 py-1.5 rounded-lg transition-all active:scale-95 border border-red-200 hover:border-transparent">+ Add Memory</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                            ${contactMemories.length === 0 ? '<p class="text-xs md:text-sm text-slate-400 font-medium bg-slate-50 p-4 rounded-2xl col-span-full border border-dashed border-slate-200 text-center shadow-inner">No specific memories saved yet. Click + Add Memory to start.</p>' : contactMemories.map(mem => `
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col gap-1.5 relative group hover:border-red-300 hover:shadow-sm transition-all">
+                                    <span class="text-[10px] font-black text-red-600 uppercase tracking-wider">${mem.category}</span>
+                                    <p class="text-xs md:text-sm text-slate-800 font-medium">${mem.text}</p>
+                                    <button onclick="deleteMemory('${mem.id}', '${contact.id}')" class="absolute top-2 right-2 w-7 h-7 flex items-center justify-center bg-white rounded-full text-rose-400 hover:text-white hover:bg-rose-500 opacity-0 sm:group-hover:opacity-100 transition-all shadow-sm sm:opacity-0 opacity-100">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3 animate-text-reveal" style="animation-delay: 0.4s;">
+                        <h5 class="font-black text-slate-900 text-sm md:text-base flex items-center gap-2">
+                            <i class="fa-solid fa-note-sticky text-amber-500"></i> General & Reminder Notes
+                        </h5>
+                        <p class="text-xs md:text-sm text-slate-700 bg-amber-50/70 p-4 rounded-2xl border border-amber-200/60 leading-relaxed font-medium shadow-inner">${contact.notes || 'No general notes stored for this contact.'}</p>
+                    </div>
+
+                    <!-- Conversation Timeline -->
+                    <div class="space-y-4 animate-text-reveal" style="animation-delay: 0.45s;">
+                        <h5 class="font-black text-slate-900 text-sm md:text-base flex items-center gap-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <i class="fa-solid fa-timeline text-emerald-500"></i> Activity Timeline (${contactConvs.length})
+                        </h5>
+                        <div class="space-y-3 pl-2 sm:pl-4 border-l-2 border-red-200 ml-2">
+                            ${contactConvs.length === 0 ? '<p class="text-xs md:text-sm text-slate-400 font-medium bg-white p-4 rounded-2xl border border-slate-200 shadow-sm -ml-2 sm:-ml-4">No interaction history logged yet.</p>' : contactConvs.map(conv => `
+                                <div onclick="openTimelineDetail('${conv.id}')" class="relative p-4 md:p-5 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-2 hover:shadow-md hover:border-red-500 transition-all cursor-pointer group transform hover:-translate-y-1">
+                                    <!-- Timeline Dot -->
+                                    <div class="absolute -left-[11px] sm:-left-[19px] top-5 w-5 h-5 rounded-full bg-white border-4 border-red-500 shadow-sm group-hover:scale-125 transition-transform duration-300"></div>
+                                    
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-red-50 text-red-700 rounded-lg border border-red-200">${conv.type}</span>
+                                            <span class="text-xs md:text-sm font-black text-slate-900 group-hover:text-red-700 transition-colors line-clamp-1">${conv.summary}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-lg">${conv.date} ${conv.time || ''}</span>
+                                            <i class="fa-solid fa-up-right-from-square text-slate-300 group-hover:text-red-500 text-xs hidden sm:block"></i>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs md:text-sm text-slate-700 font-medium leading-relaxed line-clamp-2">${conv.notes || ''}</p>
+                                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider pt-2 border-t border-slate-100 flex items-center justify-between mt-2">
+                                        <span><i class="fa-solid fa-face-smile text-slate-400"></i> Mood: <span class="text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">${conv.mood || 'Neutral'}</span></span>
+                                        <span class="text-red-500 sm:hidden">View Details <i class="fa-solid fa-arrow-right text-[8px]"></i></span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contact-modal').classList.remove('hidden');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contact-modal').classList.add('hidden');
+        }
+
+        function openTimelineDetail(convId) {
+            const conv = appData.conversations.find(c => c.id === convId);
+            if (!conv) return;
+            const contact = appData.contacts.find(c => c.id === conv.contactId);
+
+            document.getElementById('timeline-detail-title').innerText = conv.type + " Log";
+            document.getElementById('timeline-detail-subtitle').innerText = `${conv.date} ${conv.time ? 'at ' + conv.time : ''}`;
+
+            document.getElementById('timeline-detail-body').innerHTML = `
+                <div class="space-y-4 animate-text-reveal" style="animation-delay: 0.25s;">
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Interaction With</label>
+                            <div class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-solid fa-user-circle text-red-500"></i> ${contact ? contact.name : 'Unknown Contact'}
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Summary</label>
+                            <div class="font-black text-slate-900 text-sm sm:text-base">${conv.summary}</div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Recorded Mood</label>
+                            <div class="font-bold text-slate-800">
+                                <span class="bg-slate-100 px-2 py-1 rounded-md text-xs sm:text-sm border border-slate-200 shadow-sm">${conv.mood || 'Neutral'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-amber-50 p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-sm">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-600 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-note-sticky"></i> Detailed Notes & Action Items
+                        </label>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-wrap">${conv.notes || 'No detailed notes were saved for this interaction.'}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('timeline-detail-modal').classList.remove('hidden');
+        }
+
+        function closeTimelineDetail() {
+            document.getElementById('timeline-detail-modal').classList.add('hidden');
+        }
+
+        // --- History Report & PDF Logic ---
+        let historyChartInstance = null;
+
+        function openHistoryModal(contactId) {
+            const contact = appData.contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            // Fetch interactions and notes
+            const contactConvs = appData.conversations.filter(c => c.contactId === contactId);
+            
+            // Build Graph Data (Interactions over time by Month/Year)
+            // Determine the earliest date between contact creation and oldest conversation
+            let oldestDateStr = contact.createdAt;
+            contactConvs.forEach(conv => {
+                if (!oldestDateStr || new Date(conv.date) < new Date(oldestDateStr)) {
+                    oldestDateStr = conv.date;
+                }
+            });
+
+            let startDate = oldestDateStr ? new Date(oldestDateStr) : new Date();
+            startDate.setDate(1); // Set to start of month to avoid overflow
+
+            let endDate = new Date();
+            endDate.setDate(1);
+
+            // Safety check
+            if (startDate > endDate) startDate = new Date(endDate);
+
+            const monthLabels = [];
+            const monthCounts = {};
+
+            // Generate timeline from start date to current date
+            let curr = new Date(startDate);
+            while (curr <= endDate) {
+                let label = curr.toLocaleString('default', { month: 'short' }) + ' ' + curr.getFullYear();
+                monthLabels.push(label);
+                monthCounts[label] = 0;
+                curr.setMonth(curr.getMonth() + 1);
+            }
+            
+            // Ensure at least one label exists if dates are identical/same month
+            if (monthLabels.length === 0) {
+                let label = endDate.toLocaleString('default', { month: 'short' }) + ' ' + endDate.getFullYear();
+                monthLabels.push(label);
+                monthCounts[label] = 0;
+            }
+
+            contactConvs.forEach(conv => {
+                let d = new Date(conv.date);
+                let label = d.toLocaleString('default', { month: 'short' }) + ' ' + d.getFullYear();
+                if (monthCounts[label] !== undefined) {
+                    monthCounts[label]++;
+                }
+            });
+
+            // Update Header
+            document.getElementById('history-modal-title').innerText = `Report: ${contact.name}`;
+            document.getElementById('history-download-btn').onclick = () => downloadHistoryPDF(contactId);
+
+            // Update Chart
+            const ctx = document.getElementById('history-interaction-chart');
+            if (historyChartInstance) {
+                historyChartInstance.destroy();
+            }
+
+            historyChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: 'Interactions',
+                        data: monthLabels.map(m => monthCounts[m]),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#2563eb',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Build Timeline List (Merging Conversations and followups and notes)
+            let combinedLog = [];
+            
+            // Add General Creation Note
+            combinedLog.push({
+                date: contact.createdAt || 'N/A',
+                type: 'Profile Created',
+                desc: `Contact added. Professional details: ${contact.profession || 'N/A'}.`,
+                details: contact.notes || 'No initial notes.',
+                icon: 'fa-user-plus',
+                color: 'text-slate-500 bg-slate-100'
+            });
+
+            contactConvs.forEach(c => {
+                combinedLog.push({
+                    date: c.date,
+                    type: c.type,
+                    desc: c.summary,
+                    details: c.notes || 'No detailed notes.',
+                    icon: 'fa-comments',
+                    color: 'text-blue-600 bg-blue-100'
+                });
+            });
+
+            // Sort chronologically (newest first)
+            combinedLog.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const logContainer = document.getElementById('history-log-container');
+            if (combinedLog.length === 0) {
+                logContainer.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">No historical records found.</p>';
+            } else {
+                logContainer.innerHTML = combinedLog.map(item => `
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                        <div class="shrink-0 pt-1">
+                            <div class="w-8 h-8 rounded-full ${item.color} flex items-center justify-center">
+                                <i class="fa-solid ${item.icon} text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${item.date}</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded border border-slate-200 bg-slate-50">${item.type}</span>
+                            </div>
+                            <h5 class="font-bold text-slate-800 text-sm mb-1">${item.desc}</h5>
+                            <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed whitespace-pre-wrap">${item.details}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function downloadHistoryPDF(contactId) {
+            const contact = appData.contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            showToast('Generating PDF Report... Please wait.', 'info');
+
+            // Collect Data
+            const contactConvs = appData.conversations.filter(c => c.contactId === contactId);
+            contactConvs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Create a temporary container for rendering the PDF
+            const container = document.createElement('div');
+            // Basic styles specifically to look good when printed to A4
+            container.style.padding = '40px';
+            container.style.backgroundColor = '#ffffff';
+            container.style.color = '#1e293b'; // slate-800
+            container.style.fontFamily = 'Arial, sans-serif';
+            container.style.width = '800px'; 
+            
+            // Header
+            let html = `
+                <div style="border-bottom: 2px solid #dc2626; padding-bottom: 20px; margin-bottom: 30px; text-align: center;">
+                    <h1 style="margin: 0; color: #dc2626; font-size: 28px; text-transform: uppercase; letter-spacing: 2px;">Connectonary Hub</h1>
+                    <h2 style="margin: 10px 0 0 0; font-size: 20px; color: #334155;">Professional History Report</h2>
+                    <p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Generated on: ${new Date().toLocaleString()}</p>
+                </div>
+
+                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <h3 style="margin: 0 0 15px 0; color: #0f172a; font-size: 18px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;">Contact Details</h3>
+                    <table style="width: 100%; font-size: 14px; text-align: left; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 6px 0; font-weight: bold; width: 30%; color: #475569;">Name:</td>
+                            <td style="padding: 6px 0;">${contact.name}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px 0; font-weight: bold; color: #475569;">Profession/Company:</td>
+                            <td style="padding: 6px 0;">${contact.profession || 'N/A'} ${contact.company ? 'at ' + contact.company : ''}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px 0; font-weight: bold; color: #475569;">Contact Info:</td>
+                            <td style="padding: 6px 0;">${contact.mobile} | ${contact.email || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px 0; font-weight: bold; color: #475569;">Location:</td>
+                            <td style="padding: 6px 0;">${contact.district || 'N/A'}, ${contact.country || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px 0; font-weight: bold; color: #475569;">Relationship/Priority:</td>
+                            <td style="padding: 6px 0;">${contact.relType} | Priority: ${contact.priority}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 10px 0; color: #0f172a; font-size: 18px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;">General Notes</h3>
+                    <p style="font-size: 14px; line-height: 1.6; color: #334155; background-color: #f1f5f9; padding: 15px; border-radius: 6px;">
+                        ${contact.notes || 'No general notes recorded.'}
+                    </p>
+                </div>
+
+                <div>
+                    <h3 style="margin: 0 0 15px 0; color: #0f172a; font-size: 18px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;">Interaction Logs (${contactConvs.length})</h3>
+            `;
+
+            if (contactConvs.length === 0) {
+                html += `<p style="font-size: 14px; color: #64748b;">No interactions logged yet.</p>`;
+            } else {
+                contactConvs.forEach(conv => {
+                    html += `
+                        <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 6px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 12px; font-weight: bold; color: #dc2626; text-transform: uppercase;">${conv.type} &bull; ${conv.date}</span>
+                                <span style="font-size: 12px; color: #475569;">Mood: ${conv.mood || 'Neutral'}</span>
+                            </div>
+                            <h4 style="margin: 0 0 8px 0; font-size: 15px; color: #0f172a;">${conv.summary}</h4>
+                            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #334155; white-space: pre-wrap;">${conv.notes || 'No detailed notes.'}</p>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+
+            const opt = {
+                margin:       0.5,
+                filename:     `Report_${contact.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            // Generate PDF
+            html2pdf().set(opt).from(container).save().then(() => {
+                showToast('Report successfully downloaded!', 'success');
+            }).catch(err => {
+                console.error(err);
+                showToast('Failed to generate PDF.', 'error');
+            });
+        }
+
+        function openQuickAddModal() {
+            document.getElementById('edit-contact-id').value = '';
+            document.getElementById('contact-form').reset();
+            document.getElementById('field-photo-base64').value = '';
+            document.getElementById('preview-avatar-img').classList.add('hidden');
+            document.getElementById('preview-avatar-initial').classList.remove('hidden');
+            document.getElementById('preview-avatar-initial').innerText = 'C';
+            document.getElementById('form-modal-title').innerText = 'Add New Contact';
+            document.getElementById('add-contact-modal').classList.remove('hidden');
+        }
+
+        function editContact(contactId) {
+            const contact = appData.contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            closeContactModal();
+            document.getElementById('edit-contact-id').value = contact.id;
+            document.getElementById('field-name').value = contact.name || '';
+            document.getElementById('field-nickname').value = contact.nickname || '';
+            document.getElementById('field-mobile').value = contact.mobile || '';
+            document.getElementById('field-whatsapp').value = contact.whatsapp || '';
+            document.getElementById('field-email').value = contact.email || '';
+            document.getElementById('field-country').value = contact.country || 'Bangladesh';
+            document.getElementById('field-district').value = contact.district || '';
+            document.getElementById('field-area').value = contact.area || '';
+            document.getElementById('field-profession').value = contact.profession || '';
+            document.getElementById('field-company').value = contact.company || '';
+            document.getElementById('field-designation').value = contact.designation || '';
+            document.getElementById('field-rel-type').value = contact.relType || 'Client';
+            document.getElementById('field-priority').value = contact.priority || 'Medium';
+            document.getElementById('field-tags').value = contact.tags || '';
+            document.getElementById('field-birthday').value = contact.birthday || '';
+            document.getElementById('field-address').value = contact.address || '';
+            document.getElementById('field-notes').value = contact.notes || '';
+            
+            document.getElementById('field-photo-base64').value = contact.photo || '';
+            if (contact.photo) {
+                document.getElementById('preview-avatar-img').src = contact.photo;
+                document.getElementById('preview-avatar-img').classList.remove('hidden');
+                document.getElementById('preview-avatar-initial').classList.add('hidden');
+            } else {
+                document.getElementById('preview-avatar-img').classList.add('hidden');
+                document.getElementById('preview-avatar-initial').classList.remove('hidden');
+                document.getElementById('preview-avatar-initial').innerText = contact.name.charAt(0).toUpperCase();
+            }
+
+            document.getElementById('form-modal-title').innerText = 'Edit Contact Profile';
+            document.getElementById('add-contact-modal').classList.remove('hidden');
+        }
+
+        function closeAddContactModal() {
+            document.getElementById('add-contact-modal').classList.add('hidden');
+        }
+
+        function saveContactForm(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-contact-id').value || 'c_' + Date.now();
+            const name = document.getElementById('field-name').value;
+            const nickname = document.getElementById('field-nickname').value;
+            const mobile = document.getElementById('field-mobile').value;
+            const whatsapp = document.getElementById('field-whatsapp').value;
+            const email = document.getElementById('field-email').value;
+            const country = document.getElementById('field-country').value || 'Bangladesh';
+            const district = document.getElementById('field-district').value;
+            const area = document.getElementById('field-area').value;
+            const profession = document.getElementById('field-profession').value;
+            const company = document.getElementById('field-company').value;
+            const designation = document.getElementById('field-designation').value;
+            const relType = document.getElementById('field-rel-type').value;
+            const priority = document.getElementById('field-priority').value;
+            const tags = document.getElementById('field-tags').value;
+            const birthday = document.getElementById('field-birthday').value;
+            const address = document.getElementById('field-address').value;
+            const notes = document.getElementById('field-notes').value;
+            const photo = document.getElementById('field-photo-base64').value;
+
+            const existingIndex = appData.contacts.findIndex(c => c.id === id);
+            const contactObj = {
+                id, name, nickname, mobile, whatsapp, email, country, district, area,
+                profession, company, designation, relType, priority, tags, birthday, address, notes, photo,
+                createdAt: existingIndex >= 0 ? appData.contacts[existingIndex].createdAt : new Date().toISOString().split('T')[0]
+            };
+
+            if (existingIndex >= 0) {
+                appData.contacts[existingIndex] = contactObj;
+                showToast('Contact updated successfully!', 'success');
+            } else {
+                appData.contacts.push(contactObj);
+                showToast('Contact added successfully!', 'success');
+            }
+
+            saveToStorage();
+            closeAddContactModal();
+            renderViewport();
+        }
+
+        function deleteContact(id) {
+            if (confirm('Are you sure you want to delete this contact and all associated records?')) {
+                appData.contacts = appData.contacts.filter(c => c.id !== id);
+                appData.conversations = appData.conversations.filter(c => c.contactId !== id);
+                appData.followUps = appData.followUps.filter(f => f.contactId !== id);
+                appData.memories = appData.memories.filter(m => m.contactId !== id);
+                saveToStorage();
+                closeContactModal();
+                renderViewport();
+                showToast('Contact deleted.', 'info');
+            }
+        }
+
+        function addMemoryPrompt(contactId) {
+            const category = prompt("Enter Memory Category (e.g., Favorite Food, Spouse Name, Hobby):");
+            if (!category) return;
+            const text = prompt(`Enter details for '${category}':`);
+            if (!text) return;
+            
+            appData.memories.push({
+                id: 'm_' + Date.now(),
+                contactId: contactId,
+                category: category,
+                text: text
+            });
+            saveToStorage();
+            showToast('Memory added successfully!', 'success');
+            openContactDetail(contactId);
+        }
+
+        function deleteMemory(memoryId, contactId) {
+            if(confirm('Delete this memory?')) {
+                appData.memories = appData.memories.filter(m => m.id !== memoryId);
+                saveToStorage();
+                openContactDetail(contactId);
+            }
+        }
+
+        function openLogConvModalFor(contactId) {
+            document.getElementById('conv-contact-id').value = contactId;
+            document.getElementById('conv-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('conv-form').reset();
+            document.getElementById('log-conv-modal').classList.remove('hidden');
+        }
+
+        function closeLogConvModal() {
+            document.getElementById('log-conv-modal').classList.add('hidden');
+        }
+
+        function saveConversationForm(event) {
+            event.preventDefault();
+            const contactId = document.getElementById('conv-contact-id').value;
+            const type = document.getElementById('conv-type').value;
+            const date = document.getElementById('conv-date').value;
+            const time = document.getElementById('conv-time').value;
+            const mood = document.getElementById('conv-mood').value;
+            const summary = document.getElementById('conv-summary').value;
+            const notes = document.getElementById('conv-notes').value;
+
+            const convObj = {
+                id: 'conv_' + Date.now(),
+                contactId, type, date, time, mood, summary, notes
+            };
+
+            appData.conversations.push(convObj);
+            saveToStorage();
+            closeLogConvModal();
+            showToast('Interaction logged successfully!', 'success');
+            renderViewport();
+            if (!document.getElementById('contact-modal').classList.contains('hidden')) {
+                openContactDetail(contactId);
+            }
+        }
+
+        function openScheduleModalFor(contactId) {
+            document.getElementById('sched-contact-id').value = contactId;
+            document.getElementById('sched-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('schedule-form').reset();
+            document.getElementById('schedule-modal').classList.remove('hidden');
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('schedule-modal').classList.add('hidden');
+        }
+
+        function saveScheduleForm(event) {
+            event.preventDefault();
+            const contactId = document.getElementById('sched-contact-id').value;
+            const type = document.getElementById('sched-type').value;
+            const date = document.getElementById('sched-date').value;
+            const time = document.getElementById('sched-time').value;
+            const reminderDays = document.getElementById('sched-reminder-days').value;
+            const notes = document.getElementById('sched-notes').value;
+
+            const fuObj = {
+                id: 'fu_' + Date.now(),
+                contactId, type, date, time, reminderDays, notes, completed: false
+            };
+
+            appData.followUps.push(fuObj);
+            saveToStorage();
+            closeScheduleModal();
+            showToast('Follow-up task scheduled!', 'success');
+            renderViewport();
+        }
+
+        function completeFollowUp(id) {
+            const fu = appData.followUps.find(f => f.id === id);
+            if (fu) {
+                fu.completed = true;
+                saveToStorage();
+                showToast('Follow-up completed!', 'success');
+                renderViewport();
+            }
+        }
+
+        function deleteFollowUp(id) {
+            appData.followUps = appData.followUps.filter(f => f.id !== id);
+            saveToStorage();
+            renderViewport();
+            showToast('Follow-up deleted.', 'info');
+        }
+
+        function updateInactivityDays(val) {
+            appData.settings.inactiveDays = parseInt(val);
+            saveToStorage();
+            showToast(`Inactivity threshold set to ${val} days`, 'info');
+            renderViewport();
+        }
+
+        function checkInactiveAlerts() {
+            const inactive = getInactiveContacts();
+            if (inactive.length > 0) {
+                if (!window.hasNotifiedInactive) {
+                    showToast(`⚠️ You have ${inactive.length} inactive contacts requiring attention!`, 'warning');
+                    window.hasNotifiedInactive = true;
+                }
+            }
+        }
+
+        // --- Search and Export/Import Actions ---
+        function handleUniversalSearch(val) {
+            searchQuery = val;
+            if (val.trim().length > 0) {
+                if (currentTab !== 'search-results') {
+                    // Turn off active states for standard tabs when deeply searching
+                    document.querySelectorAll('.nav-link-desktop, .nav-link-mobile').forEach(link => {
+                        link.classList.remove('bg-red-600', 'text-white', 'shadow-md', 'text-red-500', 'shadow-red-600/20');
+                        link.classList.add('text-slate-300', 'hover:bg-slate-800'); // desktop defaults for inactive
+                        if(link.classList.contains('nav-link-mobile')) {
+                            link.classList.replace('text-red-500', 'text-slate-400');
+                        }
+                    });
+                    currentTab = 'search-results';
+                }
+                renderViewport();
+            } else {
+                if (currentTab === 'search-results') {
+                    switchTab('dashboard'); // Back to home if cleared
+                } else {
+                    renderViewport();
+                }
+            }
+        }
+
+        // --- Global Deep Search Renderer ---
+        function renderGlobalSearchView() {
+            const query = searchQuery.toLowerCase().trim();
+            if (!query) return '';
+
+            // 1. Search Contacts
+            const matchedContacts = appData.contacts.filter(c => 
+                (c.name||'').toLowerCase().includes(query) || (c.notes||'').toLowerCase().includes(query) || 
+                (c.company||'').toLowerCase().includes(query) || (c.tags||'').toLowerCase().includes(query) ||
+                (c.profession||'').toLowerCase().includes(query) || (c.mobile||'').toLowerCase().includes(query)
+            );
+
+            // 2. Search Interactions
+            const matchedConvs = appData.conversations.filter(conv => 
+                (conv.summary||'').toLowerCase().includes(query) || (conv.notes||'').toLowerCase().includes(query) || (conv.mood||'').toLowerCase().includes(query)
+            ).map(conv => {
+                const contact = appData.contacts.find(c => c.id === conv.contactId) || {name: 'Unknown Contact'};
+                return {...conv, contactName: contact.name};
+            });
+
+            // 3. Search Tasks
+            const matchedTasks = appData.followUps.filter(fu => 
+                (fu.notes||'').toLowerCase().includes(query) || (fu.type||'').toLowerCase().includes(query)
+            ).map(fu => {
+                const contact = appData.contacts.find(c => c.id === fu.contactId) || {name: 'Unknown Contact'};
+                return {...fu, contactName: contact.name};
+            });
+
+            // 4. Search Memories
+            const matchedMemories = (appData.memories || []).filter(m => 
+                (m.text||'').toLowerCase().includes(query) || (m.category||'').toLowerCase().includes(query)
+            ).map(m => {
+                const contact = appData.contacts.find(c => c.id === m.contactId) || {name: 'Unknown Contact'};
+                return {...m, contactName: contact.name};
+            });
+
+            const totalResults = matchedContacts.length + matchedConvs.length + matchedTasks.length + matchedMemories.length;
+
+            let html = `
+                <div class="space-y-6 max-w-7xl mx-auto animate-fade-in pb-10">
+                    <div class="bg-slate-900 p-6 md:p-8 rounded-3xl shadow-lg border border-slate-800 text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-2xl md:text-3xl font-black tracking-tight"><i class="fa-solid fa-magnifying-glass text-red-500 mr-2"></i> Deep Search Engine</h2>
+                                <p class="text-slate-400 text-sm mt-1">Scanning entire .xlsx database records for <strong>"${query}"</strong></p>
+                            </div>
+                            <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl">
+                                <span class="font-black text-xl text-white">${totalResults}</span> <span class="text-xs text-slate-400 font-bold uppercase">Results</span>
+                            </div>
+                        </div>
+                    </div>
+            `;
+
+            if (totalResults === 0) {
+                html += `
+                    <div class="text-center py-20 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm">
+                        <i class="fa-solid fa-ghost text-5xl text-slate-300 mb-4"></i>
+                        <h3 class="text-xl font-black text-slate-700">No records found</h3>
+                        <p class="text-slate-500 mt-2 font-medium">Try searching for a different name, keyword, or note.</p>
+                    </div>
+                </div>`;
+                return html;
+            }
+
+            // Results Grid
+            html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">`;
+
+            // Render Contacts
+            if (matchedContacts.length > 0) {
+                html += `
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                            <span class="w-2 h-2 rounded-full bg-red-500"></span> Contacts Found (${matchedContacts.length})
+                        </h3>
+                        ${matchedContacts.map(c => `
+                            <div onclick="openContactDetail('${c.id}')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-red-400 hover:shadow-md transition-all cursor-pointer group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-black text-slate-900 group-hover:text-red-600 transition-colors">${c.name}</h4>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md border border-slate-200">${c.profession || c.relType}</span>
+                                </div>
+                                ${c.notes && c.notes.toLowerCase().includes(query) ? `<p class="text-xs text-slate-600 font-medium bg-amber-50 p-2 rounded-xl mt-2 line-clamp-2"><strong class="text-amber-700">Note Match:</strong> ${c.notes}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Render Tasks
+            if (matchedTasks.length > 0) {
+                html += `
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Tasks & Follow-ups (${matchedTasks.length})
+                        </h3>
+                        ${matchedTasks.map(t => `
+                            <div onclick="openContactDetail('${t.contactId}')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all cursor-pointer group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-600">${t.type}</span>
+                                        <h4 class="font-bold text-slate-900 text-sm mt-0.5 group-hover:text-amber-700 transition-colors">With: ${t.contactName}</h4>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 shrink-0">${t.date}</span>
+                                </div>
+                                <p class="text-xs text-slate-700 font-medium leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100 mt-2">${t.notes || 'No detailed agenda.'}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Render Interactions
+            if (matchedConvs.length > 0) {
+                html += `
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Interaction Logs (${matchedConvs.length})
+                        </h3>
+                        ${matchedConvs.map(conv => `
+                            <div onclick="openTimelineDetail('${conv.id}')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition-all cursor-pointer group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="pr-2">
+                                        <h4 class="font-bold text-slate-900 text-sm group-hover:text-emerald-700 transition-colors">${conv.summary}</h4>
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-1"><i class="fa-solid fa-user text-emerald-500 mr-1"></i> ${conv.contactName}</p>
+                                    </div>
+                                    <span class="text-[10px] font-black px-2 py-1 bg-emerald-50 text-emerald-700 rounded-lg shrink-0">${conv.type}</span>
+                                </div>
+                                ${conv.notes ? `<p class="text-xs text-slate-600 font-medium line-clamp-2 mt-2 bg-slate-50 p-2 rounded-xl border border-slate-100">${conv.notes}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Render Memories
+            if (matchedMemories.length > 0) {
+                html += `
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 mb-4">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Memory Vault Data (${matchedMemories.length})
+                        </h3>
+                        ${matchedMemories.map(m => `
+                            <div onclick="openContactDetail('${m.contactId}')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all cursor-pointer group relative overflow-hidden">
+                                <div class="absolute left-0 top-0 h-full w-1 bg-blue-500 group-hover:w-2 transition-all"></div>
+                                <div class="pl-2">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">${m.category}</span>
+                                        <span class="text-[10px] font-bold text-slate-400"><i class="fa-solid fa-user"></i> ${m.contactName}</span>
+                                    </div>
+                                    <p class="text-sm text-slate-800 font-medium mt-1 leading-relaxed">${m.text}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `</div></div>`; // Close grid and container
+            return html;
+        }
+
+        // --- Advanced Dynamic Search Logic ---
+        function openAdvancedSearchModal() {
+            const populateDropdown = (elementId, dataKey) => {
+                const selectEl = document.getElementById(elementId);
+                selectEl.innerHTML = '<option value="All">All</option>';
+                const uniqueValues = [...new Set(appData.contacts.map(c => c[dataKey]).filter(val => val && val.trim() !== ''))].sort();
+                uniqueValues.forEach(val => {
+                    const opt = document.createElement('option');
+                    opt.value = val;
+                    opt.innerText = val;
+                    selectEl.appendChild(opt);
+                });
+            };
+
+            populateDropdown('adv-search-profession', 'profession');
+            populateDropdown('adv-search-district', 'district');
+            populateDropdown('adv-search-area', 'area');
+            populateDropdown('adv-search-company', 'company');
+
+            document.getElementById('adv-search-text').value = '';
+            document.getElementById('advanced-search-modal').classList.remove('hidden');
+            renderAdvancedSearchResults();
+        }
+
+        function closeAdvancedSearchModal() {
+            document.getElementById('advanced-search-modal').classList.add('hidden');
+        }
+
+        function renderAdvancedSearchResults() {
+            const text = document.getElementById('adv-search-text').value.toLowerCase();
+            const prof = document.getElementById('adv-search-profession').value;
+            const dist = document.getElementById('adv-search-district').value;
+            const area = document.getElementById('adv-search-area').value;
+            const comp = document.getElementById('adv-search-company').value;
+
+            const filtered = appData.contacts.filter(c => {
+                const matchText = text === '' || 
+                    (c.name && c.name.toLowerCase().includes(text)) ||
+                    (c.mobile && c.mobile.toLowerCase().includes(text)) ||
+                    (c.notes && c.notes.toLowerCase().includes(text)) ||
+                    (c.tags && c.tags.toLowerCase().includes(text));
+
+                const matchProf = prof === 'All' || c.profession === prof;
+                const matchDist = dist === 'All' || c.district === dist;
+                const matchArea = area === 'All' || c.area === area;
+                const matchComp = comp === 'All' || c.company === comp;
+
+                return matchText && matchProf && matchDist && matchArea && matchComp;
+            });
+
+            document.getElementById('adv-search-count').innerText = `${filtered.length} found`;
+
+            const resultsContainer = document.getElementById('adv-search-results');
+            
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="text-center py-10 text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200 shadow-inner">
+                        <i class="fa-solid fa-magnifying-glass text-3xl mb-3 text-slate-300"></i>
+                        <p class="text-sm font-medium">No contacts match the selected criteria.</p>
+                    </div>`;
+                return;
+            }
+
+            resultsContainer.innerHTML = filtered.map(c => {
+                const avatarHtml = c.photo ? `<img src="${c.photo}" class="w-full h-full object-cover">` : `<span class="text-base font-black text-white">${c.name.charAt(0).toUpperCase()}</span>`;
+                return `
+                    <div onclick="openContactDetail('${c.id}')" class="flex items-center gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow-md transition-all cursor-pointer group">
+                        <div class="w-12 h-12 rounded-xl poster-bg-red flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition-transform group-hover:scale-105">
+                            ${avatarHtml}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-sm font-bold text-slate-900 truncate group-hover:text-red-700 transition-colors">${c.name}</h4>
+                            <p class="text-[11px] text-slate-500 font-medium truncate">${c.profession || c.relType} ${c.company ? '• ' + c.company : ''}</p>
+                        </div>
+                        <div class="shrink-0 text-right hidden sm:block pl-2">
+                            <p class="text-[11px] font-bold text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-sm">${c.district || 'BD'}</p>
+                        </div>
+                        <div class="shrink-0 pl-1 text-red-300 group-hover:text-red-600 transition-colors">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportToExcel() {
+            try {
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.contacts), "Contacts");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.conversations), "Interactions");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.followUps), "FollowUps");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.memories || []), "Memories");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([appData.settings]), "Settings");
+
+                XLSX.writeFile(wb, "Connectonary_Complete_Database.xlsx");
+                showToast('Database exported successfully as .xlsx!', 'success');
+            } catch(e) {
+                console.error(e);
+                showToast('Failed to export Excel file.', 'error');
+            }
+        }
+
+        function importFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast('Processing Excel file...', 'info');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    let importedAny = false;
+                    let contactsSheetName = workbook.SheetNames.includes('Contacts') ? 'Contacts' : workbook.SheetNames[0];
+
+                    if (contactsSheetName) {
+                        const json = XLSX.utils.sheet_to_json(workbook.Sheets[contactsSheetName]);
+                        if (json && json.length > 0) {
+                            appData.contacts = json.map(c => ({
+                                id: c.id || 'c_' + Math.random().toString(36).substr(2, 9),
+                                name: c.name || c.Name || 'Unknown',
+                                nickname: c.nickname || c.Nickname || '',
+                                mobile: c.mobile || c.Mobile || c.Phone || '',
+                                whatsapp: c.whatsapp || c.Whatsapp || '',
+                                email: c.email || c.Email || '',
+                                country: c.country || c.Country || 'Bangladesh',
+                                district: c.district || c.District || '',
+                                area: c.area || c.Area || '',
+                                profession: c.profession || c.Profession || '',
+                                company: c.company || c.Company || '',
+                                designation: c.designation || c.Designation || '',
+                                relType: c.relType || c.RelType || c['Relationship Type'] || 'Client',
+                                priority: c.priority || c.Priority || 'Medium',
+                                tags: c.tags || c.Tags || '',
+                                birthday: c.birthday || c.Birthday || '',
+                                address: c.address || c.Address || '',
+                                notes: c.notes || c.Notes || '',
+                                photo: c.photo || '',
+                                createdAt: c.createdAt || c.CreatedAt || new Date().toISOString().split('T')[0]
+                            }));
+                            importedAny = true;
+                        }
+                    }
+
+                    if (workbook.SheetNames.includes('Interactions')) {
+                        const json = XLSX.utils.sheet_to_json(workbook.Sheets['Interactions']);
+                        if (json && json.length > 0) {
+                            appData.conversations = json.map(i => ({
+                                id: i.id || 'conv_' + Math.random().toString(36).substr(2, 9),
+                                contactId: i.contactId || '',
+                                type: i.type || 'Call',
+                                date: i.date || new Date().toISOString().split('T')[0],
+                                time: i.time || '',
+                                mood: i.mood || '',
+                                summary: i.summary || '',
+                                notes: i.notes || ''
+                            }));
+                        }
+                    }
+
+                    if (workbook.SheetNames.includes('FollowUps')) {
+                        const json = XLSX.utils.sheet_to_json(workbook.Sheets['FollowUps']);
+                        if (json && json.length > 0) {
+                            appData.followUps = json.map(f => ({
+                                id: f.id || 'fu_' + Math.random().toString(36).substr(2, 9),
+                                contactId: f.contactId || '',
+                                type: f.type || 'Next Call',
+                                date: f.date || new Date().toISOString().split('T')[0],
+                                time: f.time || '',
+                                reminderDays: f.reminderDays || 2,
+                                notes: f.notes || '',
+                                completed: f.completed === true || f.completed === 'true' || f.completed === 1
+                            }));
+                        }
+                    }
+
+                    if (workbook.SheetNames.includes('Memories')) {
+                        const json = XLSX.utils.sheet_to_json(workbook.Sheets['Memories']);
+                        if (json && json.length > 0) {
+                            appData.memories = json.map(m => ({
+                                id: m.id || 'm_' + Math.random().toString(36).substr(2, 9),
+                                contactId: m.contactId || '',
+                                category: m.category || 'General',
+                                text: m.text || ''
+                            }));
+                        }
+                    }
+
+                    if (workbook.SheetNames.includes('Settings')) {
+                        const json = XLSX.utils.sheet_to_json(workbook.Sheets['Settings']);
+                        if (json && json.length > 0) {
+                            appData.settings = json[0];
+                        }
+                    }
+
+                    if (importedAny) {
+                        saveToStorage();
+                        showToast(`Successfully restored all records from Excel!`, 'success');
+                        renderViewport();
+                    } else {
+                        showToast('No valid records found in the Excel file.', 'warning');
+                    }
+                } catch(err) {
+                    console.error("Excel Parse Error: ", err);
+                    showToast(`Error: ${err.message || 'Corrupted file format.'}`, 'error');
+                } finally {
+                    event.target.value = ''; 
+                }
+            };
+            
+            reader.onerror = function() {
+                showToast('Failed to read the file from your device.', 'error');
+                event.target.value = '';
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            initSeedData();
+            renderViewport();
+
+            // Trigger Dynamic Poster Welcome Notification
+            setTimeout(() => {
+                showWelcomeNotification();
+            }, 600);
+        };
+
+        // Welcome Notification Logic
+        function showWelcomeNotification() {
+            const modal = document.getElementById('welcome-notification-modal');
+            const content = document.getElementById('welcome-modal-content');
+            
+            // Format Date for Poster
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('welcome-date-display').innerText = new Date().toLocaleDateString(undefined, options);
+            
+            // Inject Stats
+            const todayStr = new Date().toISOString().split('T')[0];
+            const tasksDue = appData.followUps.filter(f => f.date === todayStr && !f.completed).length;
+            const inactive = getInactiveContacts().length;
+            
+            document.getElementById('welcome-today-tasks').innerText = tasksDue;
+            document.getElementById('welcome-inactive-alerts').innerText = inactive;
+
+            // Show and Animate
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeWelcomeNotification() {
+            const modal = document.getElementById('welcome-notification-modal');
+            const content = document.getElementById('welcome-modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 500); // Matches transition duration
+        }
+    </script>
+</body>
+</html>
